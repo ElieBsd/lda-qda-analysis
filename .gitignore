@@ -34,3 +34,14 @@ coverage.xml
 .DS_Store
 .AppleDouble
 .LSOverride
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
