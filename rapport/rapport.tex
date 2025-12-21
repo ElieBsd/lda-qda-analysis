@@ -1,14 +1,201 @@
-\documentclass{article}
-\usepackage{graphicx} % Required for inserting images
+\documentclass[a4paper, 11pt]{article}
 
-\title{Rapport}
-\author{Groupe J}
-\date{Decembre 2025}
+% --- PACKAGES ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel} % Langue française
+\usepackage{amsmath, amssymb, amsthm, bm} % Mathématiques avancées
+\usepackage{graphicx} % Pour les images
+\usepackage{booktabs} % Pour de jolis tableaux
+\usepackage{geometry} % Marges
+\usepackage{hyperref} % Liens hypertextes et références
+\usepackage{caption}
+\usepackage{subcaption} % Pour les sous-figures
+\usepackage{float}
+\usepackage{authblk} % Pour la gestion des auteurs
+\usepackage{natbib} % Gestion de la bibliographie
+
+% --- CONFIGURATION ---
+\geometry{hmargin=2.5cm, vmargin=2.5cm}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+% Configuration des hyperliens
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=blue,
+}
+
+% --- TITRE ET AUTEURS ---
+\title{\textbf{Projet 4 : Analyse Discriminante Linéaire et Quadratique}\\
+\large Étude approfondie et implémentation sur données réelles\\
+\vspace{0.5cm}
+\textbf{Groupe J}} % Ajout du groupe ici
+
+\author{Bussod Elie}
+\author{Dosh Daniel}
+\author{Kolgeci Agon}
+\author{Lévy Simon}
+\author{Maendly Antoine}
+
+\affil{Université de Genève\\[13X005] Intelligence Artificielle}
+
+\date{20 Janvier 2026}
 
 \begin{document}
 
 \maketitle
 
+% --- RÉSUMÉ (ABSTRACT) ---
+\begin{abstract}
+Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin} et \textit{MAGIC Gamma Telescope}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Plus Proches Voisins (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles. Les résultats démontrent que [Insérer conclusion principale ici].
 
+\textbf{Mots-clés :} Analyse Discriminante, Apprentissage Supervisé, LDA, QDA, k-NN, Classification.
+\end{abstract}
+
+% --- TABLE DES MATIÈRES ---
+\tableofcontents
+\newpage
+
+% --- SECTION 1 : INTRODUCTION ---
+\section{Introduction}
+
+\subsection{Objectifs du projet}
+L'objectif principal de ce travail est d'étudier en profondeur les mécanismes de l'Analyse Discriminante (LDA et QDA) en tant qu'outils d'apprentissage supervisé pour des données tabulaires. Au-delà de l'utilisation de librairies existantes, ce projet vise à implémenter ces algorithmes mathématiquement pour comprendre l'estimation des paramètres (moyennes, covariances, priors) et le calcul des probabilités a posteriori.
+
+\subsection{Définition du problème}
+Dans le cadre de l'apprentissage supervisé, nous cherchons à construire une fonction de décision $G(x)$ capable de prédire une étiquette de classe $y \in \{1, \dots, K\}$ à partir d'un vecteur de caractéristiques $x \in \mathbb{R}^p$. 
+\\
+Nous appliquons ces méthodes à deux problèmes distincts :
+\begin{enumerate}
+    \item \textbf{Diagnostic médical :} Classification de tumeurs (Malignes vs Bénignes).
+    \item \textbf{Physique des particules :} Distinction entre événements gamma et bruit de fond hadronique.
+\end{enumerate}
+
+% --- SECTION 2 : METHODES ET DATASETS ---
+\section{Methods and Datasets}
+
+\subsection{Description des données d'apprentissage}
+\label{sec:datasets}
+
+\paragraph{Dataset 1 : Breast Cancer Wisconsin (Diagnostic)}
+Ce jeu de données contient 30 variables continues dérivées d'images numérisées. La variable cible est binaire (M = Maligne, B = Bénigne).
+% TODO : Insérer ici un petit tableau récapitulatif
+
+\paragraph{Dataset 2 : MAGIC Gamma Telescope}
+Ce jeu de données comprend des mesures physiques (variables continues) pour classer des événements électromagnétiques.
+% TODO : Mentionner le déséquilibre de classe
+
+\subsection{Analyse Descriptive Exploratoire (EDA)}
+Avant toute modélisation, une analyse exploratoire a été menée.
+% TODO : Insérer ici les observations clés et figures
+
+\subsection{Formalisation des modèles}
+
+\subsubsection{Analyse Discriminante (LDA et QDA)}
+L'analyse discriminante modélise la densité de probabilité de $X$ sachant la classe $k$, notée $f_k(x)$, ainsi que la probabilité a priori de la classe, $\pi_k$. Par le théorème de Bayes, nous obtenons la probabilité a posteriori :
+
+\begin{equation}
+Pr(G=k|X=x) = \frac{f_k(x)\pi_k}{\sum_{l=1}^K f_l(x)\pi_l}
+\end{equation}
+
+Nous supposons que chaque classe suit une distribution Normale multivariée :
+\begin{equation}
+f_k(x) = \frac{1}{(2\pi)^{p/2}|\bm{\Sigma}_k|^{1/2}} e^{-\frac{1}{2}(x-\mu_k)^T \bm{\Sigma}_k^{-1} (x-\mu_k)}
+\end{equation}
+
+\textbf{Estimation des paramètres :}
+Les paramètres du modèle sont estimés par le Maximum de Vraisemblance sur l'ensemble d'entraînement :
+\begin{itemize}
+    \item $\hat{\pi}_k = N_k / N$
+    \item $\hat{\mu}_k = \sum_{g_i=k} x_i / N_k$
+    \item Pour la \textbf{QDA}, $\hat{\bm{\Sigma}}_k$ est spécifique à chaque classe.
+    \item Pour la \textbf{LDA}, nous supposons $\bm{\Sigma}_k = \bm{\Sigma}$ pour tout $k$, estimée par la covariance combinée.
+\end{itemize}
+
+\subsubsection{Classifieur k-NN}
+Pour comparaison, nous utilisons l'algorithme des $k$ plus proches voisins, une méthode non paramétrique. La classe prédite est déterminée par vote majoritaire parmi les $k$ voisins les plus proches au sens de la distance Euclidienne.
+
+\subsection{Stratégie de validation}
+% TODO : Expliquer le split (ex: 80% Train, 20% Test) et la validation croisée
+Pour évaluer la capacité de généralisation, nous avons divisé les données de manière stratifiée...
+
+% --- SECTION 3 : RÉSULTATS ---
+\section{Résultats}
+
+\subsection{Performances des modèles}
+Nous présentons ici les résultats obtenus sur l'ensemble de test.
+
+% EXEMPLE DE TABLEAU POUR LES RÉSULTATS
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+\midrule
+LDA & 0.00 & 0.00 & 0.00 & 0.00 \\
+QDA & 0.00 & 0.00 & 0.00 & 0.00 \\
+k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des métriques sur le dataset Breast Cancer.}
+\label{tab:results_cancer}
+\end{table}
+
+\subsection{Comparaisons et Interprétations}
+% TODO : Commenter les différences.
+Nous observons que...
+
+\subsection{Analyse de sensibilité}
+% TODO : Graphiques robustesse
+
+\subsection{Limitations}
+% TODO : Discuter des hypothèses
+
+% --- SECTION 4 : CONCLUSIONS ---
+\section{Conclusions}
+Ce projet a permis de mettre en évidence les forces et faiblesses de l'analyse discriminante...
+
+% --- BIBLIOGRAPHIE ---
+\bibliographystyle{apalike}
+\begin{thebibliography}{9}
+
+\bibitem{hastie2009}
+Hastie, T., Tibshirani, R., \& Friedman, J. (2009).
+\textit{The Elements of Statistical Learning: Data Mining, Inference, and Prediction}.
+Springer Science \& Business Media.
+
+\bibitem{marchand2021}
+Marchand-Maillet, S. (2021).
+\textit{Topics in Linear Discriminant Analysis} (topics-LDA.pdf).
+Intelligence Artificielle, Université de Genève.
+\url{https://learn-ai.unige.ch/contents.html}
+
+\bibitem{uci_bc}
+UCI Machine Learning Repository.
+\textit{Breast Cancer Wisconsin (Diagnostic) Data Set}.
+\url{https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic}
+
+\bibitem{uci_magic}
+UCI Machine Learning Repository.
+\textit{MAGIC Gamma Telescope Data Set}.
+\url{https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope}
+
+\end{thebibliography}
+
+% --- ANNEXES ---
+\appendix
+\section{Contributions individuelles}
+Conformément aux directives, voici la répartition du travail :
+\begin{itemize}
+    \item \textbf{Bussod Elie :} 
+    \item \textbf{Dosh Daniel :} 
+    \item \textbf{Kolgeci Agon :} 
+    \item \textbf{Lévy Simon :} 
+    \item \textbf{Maendly Antoine :} 
+\end{itemize}
 
 \end{document}
