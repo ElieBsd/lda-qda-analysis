@@ -8,12 +8,14 @@ class QDA:
         
     def fit(self, X, y):
         self.classes_ = np.unique(y)
+        reg_param = 1e-4
         
         for c in self.classes_:
             X_c = X[y == c]
             prior = X_c.shape[0] / X.shape[0]
             mean = np.mean(X_c, axis=0)
             cov = np.cov(X_c, rowvar=False)
+            cov += reg_param * np.eye(cov.shape[0])
             
             self.params[c] = {
                 "prior": prior,

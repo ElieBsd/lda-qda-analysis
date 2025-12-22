@@ -3,17 +3,19 @@
 % --- PACKAGES ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[french]{babel} % Langue française
-\usepackage{amsmath, amssymb, amsthm, bm} % Mathématiques avancées
-\usepackage{graphicx} % Pour les images
-\usepackage{booktabs} % Pour de jolis tableaux
-\usepackage{geometry} % Marges
-\usepackage{hyperref} % Liens hypertextes et références
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb, amsthm, bm} 
+\usepackage{graphicx} 
+\usepackage{booktabs}
+\usepackage{geometry} 
+\usepackage{hyperref}
 \usepackage{caption}
-\usepackage{subcaption} % Pour les sous-figures
+\usepackage{subcaption} 
 \usepackage{float}
-\usepackage{authblk} % Pour la gestion des auteurs
-\usepackage{natbib} % Gestion de la bibliographie
+\usepackage{authblk} 
+\usepackage[numbers]{natbib}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\SetKwInput{KwParam}{Paramètres}
 
 % --- CONFIGURATION ---
 \geometry{hmargin=2.5cm, vmargin=2.5cm}
@@ -33,7 +35,7 @@
 \title{\textbf{Projet 4 : Analyse Discriminante Linéaire et Quadratique}\\
 \large Étude approfondie et implémentation sur données réelles\\
 \vspace{0.5cm}
-\textbf{Groupe J}} % Ajout du groupe ici
+\textbf{Groupe J}}
 
 \author{Bussod Elie}
 \author{Dosh Daniel}
@@ -52,6 +54,7 @@
 % --- RÉSUMÉ (ABSTRACT) ---
 \begin{abstract}
 Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin} et \textit{MAGIC Gamma Telescope}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Plus Proches Voisins (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles. Les résultats démontrent que [Insérer conclusion principale ici].
+%TODO insérer conclusion principale
 
 \textbf{Mots-clés :} Analyse Discriminante, Apprentissage Supervisé, LDA, QDA, k-NN, Classification.
 \end{abstract}
@@ -60,7 +63,7 @@ Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire
 \tableofcontents
 \newpage
 
-% --- SECTION 1 : INTRODUCTION ---
+% --- SECTION 1 : INTRODUCTION --- qqch à redire ?
 \section{Introduction}
 
 \subsection{Objectifs du projet}
@@ -75,57 +78,208 @@ Nous appliquons ces méthodes à deux problèmes distincts :
     \item \textbf{Physique des particules :} Distinction entre événements gamma et bruit de fond hadronique.
 \end{enumerate}
 
+
+
+
+
 % --- SECTION 2 : METHODES ET DATASETS ---
 \section{Methods and Datasets}
 
+
+
+% --- 2.1 ---
 \subsection{Description des données d'apprentissage}
 \label{sec:datasets}
 
 \paragraph{Dataset 1 : Breast Cancer Wisconsin (Diagnostic)}
 Ce jeu de données contient 30 variables continues dérivées d'images numérisées. La variable cible est binaire (M = Maligne, B = Bénigne).
-% TODO : Insérer ici un petit tableau récapitulatif
+% TODO simon je te laisse compléter
 
 \paragraph{Dataset 2 : MAGIC Gamma Telescope}
 Ce jeu de données comprend des mesures physiques (variables continues) pour classer des événements électromagnétiques.
-% TODO : Mentionner le déséquilibre de classe
+% TODO simon je te laisse compléter
 
+
+
+% --- 2.2 ---
 \subsection{Analyse Descriptive Exploratoire (EDA)}
-Avant toute modélisation, une analyse exploratoire a été menée.
-% TODO : Insérer ici les observations clés et figures
+% TODO simon je te laisse compléter
 
-\subsection{Formalisation des modèles}
 
-\subsubsection{Analyse Discriminante (LDA et QDA)}
-L'analyse discriminante modélise la densité de probabilité de $X$ sachant la classe $k$, notée $f_k(x)$, ainsi que la probabilité a priori de la classe, $\pi_k$. Par le théorème de Bayes, nous obtenons la probabilité a posteriori :
 
+% --- 2.3 ---
+\subsection{Formalisation mathématique des modèles}
+L'Analyse Discriminante (LDA et QDA) est une approche générative modélisant la probabilité conditionnelle des classes $P(G|X)$ via la règle de Bayes. Cette section s'appuie sur la formalisation proposée par \cite{hastie2009}.
+
+
+% --- 2.3.1 ---
+\subsubsection{Fonction Discriminante et Règle de Bayes}
+Soit $G \in \{1, \dots, K\}$ la classe et $X \in \mathbb{R}^p$ le vecteur de caractéristiques. La règle de décision optimale consiste à maximiser la probabilité a posteriori :
 \begin{equation}
-Pr(G=k|X=x) = \frac{f_k(x)\pi_k}{\sum_{l=1}^K f_l(x)\pi_l}
+    \hat{G}(x) = \operatorname*{argmax}_{k} P(G=k | X=x) = \operatorname*{argmax}_{k} \frac{f_k(x) \pi_k}{\sum_{l=1}^K f_l(x) \pi_l}
+\end{equation}
+Le dénominateur étant constant par rapport à $k$, cela revient à maximiser le numérateur. En passant au logarithme, nous définissons la fonction discriminante $\delta_k(x)$ :
+\begin{equation}
+    \delta_k(x) = \ln f_k(x) + \ln \pi_k
 \end{equation}
 
-Nous supposons que chaque classe suit une distribution Normale multivariée :
+Les deux méthodes partagent l'hypothèse fondamentale que les données de chaque classe suivent une loi \textbf{Normale Multivariée} :
 \begin{equation}
-f_k(x) = \frac{1}{(2\pi)^{p/2}|\bm{\Sigma}_k|^{1/2}} e^{-\frac{1}{2}(x-\mu_k)^T \bm{\Sigma}_k^{-1} (x-\mu_k)}
+    f_k(x) = \frac{1}{(2\pi)^{p/2} |\Sigma_k|^{1/2}} \exp\left( -\frac{1}{2} (x - \mu_k)^T \Sigma_k^{-1} (x - \mu_k) \right)
 \end{equation}
 
-\textbf{Estimation des paramètres :}
-Les paramètres du modèle sont estimés par le Maximum de Vraisemblance sur l'ensemble d'entraînement :
+En passant au logarithme, on obtient :  
+\begin{equation}
+    \ln f_k(x) = -\frac{1}{2}(x - \mu_k)^T \Sigma_k^{-1} (x - \mu_k) - \frac{1}{2}\ln|\Sigma_k| - \frac{p}{2}\ln(2\pi)
+\end{equation}
+Le terme $-\frac{p}{2}\ln(2\pi)$ est une constante additive commune à toutes les classes et peut être ignoré pour la maximisation.
+
+
+% --- 2.3.2 ---
+\subsubsection{Analyse Discriminante Linéaire (LDA)}
+La LDA repose sur l'hypothèse d'\textbf{homoscédasticité} : on suppose que toutes les classes partagent la même matrice de covariance intra-classe $\Sigma$.
+\begin{equation}
+    \Sigma_k = \Sigma, \quad \forall k
+\end{equation}
+Cette hypothèse simplifie considérablement la fonction discriminante :
+\begin{enumerate}
+    \item Le terme $-\frac{1}{2}\ln|\Sigma_k|$ devient $-\frac{1}{2}\ln|\Sigma|$, constant pour toutes les classes. Il est donc supprimé.
+    \item Le terme quadratique se développe ainsi : $(x - \mu_k)^T \Sigma^{-1} (x - \mu_k) = x^T \Sigma^{-1} x - 2 x^T \Sigma^{-1} \mu_k + \mu_k^T \Sigma^{-1} \mu_k$.
+    \item Le terme $x^T \Sigma^{-1} x$ est commun à toutes les classes (ne dépend pas de $k$). Il est donc supprimé.
+\end{enumerate}
+Il ne reste que les termes linéaires en $x$. La fonction discriminante linéaire est :
+\begin{equation}
+    \delta_k^{LDA}(x) = x^T \Sigma^{-1} \mu_k - \frac{1}{2} \mu_k^T \Sigma^{-1} \mu_k + \ln \pi_k
+\end{equation}
+La frontière de décision $\{x : \delta_k(x) = \delta_l(x)\}$ est linéaire (un hyperplan).
+
+
+% --- 2.3.3 ---
+\subsubsection{Analyse Discriminante Quadratique (QDA)}
+La QDA relâche la contrainte d'homoscédasticité (hétéroscédasticité). Chaque classe possède sa propre matrice de covariance $\Sigma_k$.
+Les simplifications de la LDA ne s'appliquent plus :
+\begin{enumerate}
+    \item Le terme $-\frac{1}{2}\ln|\Sigma_k|$ dépend de la classe (il reflète le "volume" de la distribution) et doit être conservé.
+    \item Le terme quadratique $x^T \Sigma_k^{-1} x$ dépend de la classe et ne s'annule pas.
+\end{enumerate}
+La fonction discriminante conserve sa forme quadratique complète :
+\begin{equation}
+    \delta_k^{QDA}(x) = -\frac{1}{2}\ln|\Sigma_k| - \frac{1}{2}(x - \mu_k)^T \Sigma_k^{-1} (x - \mu_k) + \ln \pi_k
+\end{equation}
+Les frontières de décision sont des sections coniques (ellipsoïdes, paraboles), offrant une plus grande flexibilité pour séparer des classes aux variances hétérogènes.
+
+
+
+
+% --- 2.4 ---
+\subsection{Environnement et Détails d'Implémentation}
+Conformément aux directives, nous avons implémenté les algorithmes LDA et QDA "from scratch".
+
+
+
+% --- 2.4.1 ---
+\subsubsection{Librairies utilisées}
+L'implémentation repose sur les librairies suivantes :
 \begin{itemize}
-    \item $\hat{\pi}_k = N_k / N$
-    \item $\hat{\mu}_k = \sum_{g_i=k} x_i / N_k$
-    \item Pour la \textbf{QDA}, $\hat{\bm{\Sigma}}_k$ est spécifique à chaque classe.
-    \item Pour la \textbf{LDA}, nous supposons $\bm{\Sigma}_k = \bm{\Sigma}$ pour tout $k$, estimée par la covariance combinée.
+    \item \textbf{NumPy} : Utilisée pour toutes les opérations d'algèbre linéaire (calcul de moyennes, produits matriciels, inversion de matrices, calcul de déterminants). C'est le coeur de notre implémentation manuelle.
+    \item \textbf{Pandas} : Pour le chargement et la manipulation structurée des données CSV.
+    \item \textbf{Scikit-learn} : Utilisée exclusivement pour :
+    \begin{enumerate}
+        \item La division des données (\texttt{train\_test\_split}, \texttt{StratifiedKFold}).
+        \item Le prétraitement (standardisation avec \texttt{StandardScaler}).
+    \end{enumerate}
+    \item \textbf{MatPlotLib} : Utilisée pour la génération des graphiques
 \end{itemize}
 
+
+
+% --- 2.4.2 ---
+\subsubsection{Implémentation LDA}
+% TODO daniel je te laisse compléter
+
+
+
+% --- 2.4.3 ---
+\subsubsection{Implémentation QDA (Pseudo-code)}
+\textbf{Stratégie de Prétraitement et Standardisation : }
+Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$). L'algorithme QDA nécessitant l'inversion de matrices de covariance, ces écarts d'échelle peuvent entraîner des instabilités numériques (matrices mal conditionnées).
+
+Nous avons appliqué une standardisation (centrage-réduction) : $z = \frac{x - \mu}{\sigma}$.
+Afin d'éviter toute fuite d'information (\textit{Data Leakage}), nous avons appliqué la stratégie stricte suivante :
+\begin{enumerate}
+    \item Calcul des paramètres ($\mu_{train}, \sigma_{train}$) uniquement sur l'ensemble d'entraînement (\texttt{fit}).
+    \item Transformation de l'ensemble d'entraînement avec ces paramètres.
+    \item Transformation de l'ensemble de test (ou de validation) en utilisant les \textbf{mêmes} paramètres ($\mu_{train}, \sigma_{train}$) figés (\texttt{transform}).     
+\end{enumerate}
+
+\vspace{0.5cm}
+\textbf{Régularisation Numérique : }
+Lors de l'entraînement sur le jeu de données \textit{Breast Cancer}, nous avons observé que certaines variables étaient colinéaires (ex: rayon et périmètre), rendant la matrice de covariance singulière (déterminant nul).
+Pour permettre l'inversion, nous avons implémenté une régularisation sur la diagonale de la matrice de covariance estimée $\hat{\Sigma}_k$ :
+\begin{equation}
+    \hat{\Sigma}_k^{reg} = \hat{\Sigma}_k + \epsilon I_p \quad (\text{avec } \epsilon = 10^{-4})
+\end{equation}
+Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de notre classe \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape critique de régularisation.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\KwData{Matrice d'entraînement $X$, Labels $y$, Nouvelle donnée $x$ à prédire}
+\KwParam{$\epsilon = 10^{-4}$ (facteur de régularisation)}
+\KwResult{Classe prédite $\hat{y}$}
+
+\vspace{0.2cm}
+\textbf{Phase 1 : Entraînement (fit)}\\
+Classes uniques $K \leftarrow \text{unique}(y)$\;
+\For{chaque classe $k$ dans $K$}{
+    $X_k \leftarrow$ sous-ensemble des lignes de $X$ où $y=k$\;
+    $\hat{\pi}_k \leftarrow \text{count}(X_k) / \text{count}(X)$ \tcp*[r]{Prior}
+    $\hat{\mu}_k \leftarrow \text{mean}(X_k, \text{axis}=0)$ \tcp*[r]{Moyenne}
+    $\hat{\Sigma}_k \leftarrow \text{cov}(X_k)$ \tcp*[r]{Covariance}
+    $\hat{\Sigma}_k \leftarrow \hat{\Sigma}_k + \epsilon I$ \tcp*[r]{Régularisation}
+    Stocker $\{\hat{\pi}_k, \hat{\mu}_k, \hat{\Sigma}_k\}$ dans le modèle\;
+}
+
+\vspace{0.2cm}
+\textbf{Phase 2 : Prédiction (predict)}\\
+\For{chaque classe $k$ dans $K$}{
+    Recupérer $\hat{\pi}_k, \hat{\mu}_k, \hat{\Sigma}_k$\;
+    $Inv\Sigma \leftarrow \hat{\Sigma}_k^{-1}$ \tcp*[r]{Inversion matricielle}
+    $LogDet \leftarrow \ln(|\hat{\Sigma}_k|)$\;
+    $Diff \leftarrow (x - \hat{\mu}_k)$\;
+    $Dist \leftarrow Diff^T \cdot Inv\Sigma \cdot Diff$\;
+    
+    \tcp{Calcul du score discriminant $\delta_k(x)$}
+    $Scores[k] \leftarrow -\frac{1}{2} \cdot LogDet - \frac{1}{2} \cdot Dist + \ln(\hat{\pi}_k)$\;
+}
+\Return $\operatorname{argmax}(Scores)$ \tcp*[r]{Classe avec le score max}
+
+\caption{Implémentation QDA (Fit \& Predict)}
+\label{algo:qda}
+\end{algorithm}
+
+Ce pseudo-code met en évidence la complexité quadratique de l'algorithme : pour chaque prédiction, nous devons calculer une distance de Mahalanobis spécifique à chaque classe, contrairement à la LDA qui n'utilise qu'une seule métrique projetée.
+
+
+
+% --- 2.4.4 ---
 \subsubsection{Classifieur k-NN}
 Pour comparaison, nous utilisons l'algorithme des $k$ plus proches voisins, une méthode non paramétrique. La classe prédite est déterminée par vote majoritaire parmi les $k$ voisins les plus proches au sens de la distance Euclidienne.
+%TODO je vous laisse compléter
 
+
+
+% --- 2.4.5 ---
 \subsection{Stratégie de validation}
 % TODO : Expliquer le split (ex: 80% Train, 20% Test) et la validation croisée
 Pour évaluer la capacité de généralisation, nous avons divisé les données de manière stratifiée...
 
+
+
+
 % --- SECTION 3 : RÉSULTATS ---
 \section{Résultats}
 
+% --- 3.1 ---
 \subsection{Performances des modèles}
 Nous présentons ici les résultats obtenus sur l'ensemble de test.
 
@@ -145,19 +299,35 @@ k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \label{tab:results_cancer}
 \end{table}
 
+
+
+% --- 3.2 ---
 \subsection{Comparaisons et Interprétations}
-% TODO : Commenter les différences.
+% TODO : Commenter les différences
 Nous observons que...
 
-\subsection{Analyse de sensibilité}
-% TODO : Graphiques robustesse
 
+
+% --- 3.3 ---
+\subsection{Analyse de sensibilité}
+% TODO : Graphiques robustesse blabla
+
+
+
+% --- 3.4 ---
 \subsection{Limitations}
-% TODO : Discuter des hypothèses
+% TODO : Discuter des hypothèses blabla
+
+
+
 
 % --- SECTION 4 : CONCLUSIONS ---
 \section{Conclusions}
 Ce projet a permis de mettre en évidence les forces et faiblesses de l'analyse discriminante...
+% TODO blabla
+
+
+
 
 % --- BIBLIOGRAPHIE ---
 \bibliographystyle{apalike}
@@ -185,6 +355,9 @@ UCI Machine Learning Repository.
 \url{https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope}
 
 \end{thebibliography}
+
+
+
 
 % --- ANNEXES ---
 \appendix
