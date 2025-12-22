@@ -21,7 +21,7 @@ class QDA:
                 "cov": cov
             }
             
-    def _calculate_score(self, x, c):
+    def calculate_score(self, x, c):
         "Calcule delta_k(x) pour une seule classe c et un seul vecteur x"
         params = self.params[c]
         mean = params["mean"]
@@ -43,7 +43,7 @@ class QDA:
         for x in X:
             scores = []
             for c in self.classes_:
-                score = self._calculate_score(x, c)
+                score = self.calculate_score(x, c)
                 scores.append(score)
                 
             best_class = self.classes_[np.argmax(scores)]

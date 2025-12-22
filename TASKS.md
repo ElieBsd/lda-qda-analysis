@@ -9,7 +9,7 @@ Faire un fichier `dataset.py` contenant les données uniquement et les importer 
 3. Elie (QDA)
 4. Elie
 5. Daniel
-6. Elie
+6. Simon
 7. Agon
 8. Antoine
 9. Antoine
