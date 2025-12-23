@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from qda import QDA
 from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedKFold
+from metrics import Metrics
 
 def standardize_data(X_train, X_test, y_train, y_test):
     """
@@ -58,9 +60,66 @@ def plot_decision_boundary(X, y, feature_names, title="Frontière de Décision Q
     plt.xlabel(f"{feature_names[0]} (Standardisée)")
     plt.ylabel(f"{feature_names[1]} (Standardisée)")
     
-    # Sauvegarde de la figure dans le dossier graph
-    # On nettoie le titre pour créer un nom de fichier valide
     filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
     plt.savefig(f"graph/{filename}")
     
     plt.show()
+    
+
+def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, name="Model"):
+    """
+    Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné.
+    
+    Args:
+        model_class: La CLASSE du modèle (ex: QDA, pas une instance qda = QDA())
+                     Le modèle doit avoir les méthodes .fit() et .predict()
+        X: Données (numpy array)
+        y: Labels (numpy array)
+        n_splits: Nombre de plis (Folds)
+        random_state: Seed pour la reproductibilité
+        name: Nom pour l'affichage (ex: "QDA Cancer")
+        
+    Returns:
+        dict: Dictionnaire contenant les moyennes et écarts-types
+    """
+    print(f"\n--- DÉBUT CROSS-VALIDATION : {name} ({n_splits}-Fold) ---")
+    
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+    accuracies = []
+    f1_scores = []
+    
+    for fold_idx, (train_ix, val_ix) in enumerate(cv.split(X, y)):
+        #Création sous-ensembles
+        X_sub_train, X_sub_val = X[train_ix], X[val_ix]
+        y_sub_train, y_sub_val = y[train_ix], y[val_ix]
+        
+        #Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
+        model = model_class() 
+        model.fit(X_sub_train, y_sub_train)
+        
+        #Prédiction
+        preds = model.predict(X_sub_val)
+        
+        #Calcul des métriques
+        m = Metrics(y_sub_val, preds)
+        acc = m.accuracy()
+        f1 = m.F1_score()
+        
+        accuracies.append(acc)
+        f1_scores.append(f1)
+        
+        print(f"Fold {fold_idx+1} : Accuracy = {acc:.2%} | F1 = {f1:.2%}")
+
+    mean_acc = np.mean(accuracies)
+    std_acc = np.std(accuracies)
+    mean_f1 = np.mean(f1_scores)
+    
+    print(f"--- RÉSULTATS MOYENS ({name}) ---")
+    print(f"Accuracy : {mean_acc:.2%} (+/- {std_acc:.2%})")
+    print(f"F1 Score : {mean_f1:.2%}")
+    
+    return {
+        "mean_accuracy": mean_acc,
+        "std_accuracy": std_acc,
+        "mean_f1": mean_f1
+    }
