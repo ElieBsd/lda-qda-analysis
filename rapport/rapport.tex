@@ -194,22 +194,18 @@ L'implémentation repose sur les librairies suivantes :
 
 
 % --- 2.4.2 ---
-\subsubsection{Implémentation LDA}
-% TODO daniel je te laisse compléter
-
-
-
-% --- 2.4.3 ---
-\subsubsection{Implémentation QDA (Pseudo-code)}
+\subsubsection{Prétraitement des Données et Stabilité Numérique}
 \textbf{Stratégie de Prétraitement et Standardisation : }
-Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$). L'algorithme QDA nécessitant l'inversion de matrices de covariance, ces écarts d'échelle peuvent entraîner des instabilités numériques (matrices mal conditionnées).
+Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$). 
 
-Nous avons appliqué une standardisation (centrage-réduction) : $z = \frac{x - \mu}{\sigma}$.
+Les algorithmes d'Analyse Discriminante (LDA et QDA) nécessitant l'inversion de matrices de covariance (respectivement $\Sigma$ et $\Sigma_k$), ces écarts d'échelle peuvent entraîner des instabilités numériques majeures (matrices mal conditionnées).
+
+Nous avons donc appliqué une standardisation (centrage-réduction) : $z = \frac{x - \mu}{\sigma}$.
 Afin d'éviter toute fuite d'information (\textit{Data Leakage}), nous avons appliqué la stratégie stricte suivante :
 \begin{enumerate}
     \item Calcul des paramètres ($\mu_{train}, \sigma_{train}$) uniquement sur l'ensemble d'entraînement (\texttt{fit}).
     \item Transformation de l'ensemble d'entraînement avec ces paramètres.
-    \item Transformation de l'ensemble de test (ou de validation) en utilisant les \textbf{mêmes} paramètres ($\mu_{train}, \sigma_{train}$) figés (\texttt{transform}).     
+    \item Transformation de l'ensemble de test en utilisant les \textbf{mêmes} paramètres ($\mu_{train}, \sigma_{train}$) figés (\texttt{transform}).
 \end{enumerate}
 
 \vspace{0.5cm}
@@ -219,8 +215,16 @@ Pour permettre l'inversion, nous avons implémenté une régularisation sur la d
 \begin{equation}
     \hat{\Sigma}_k^{reg} = \hat{\Sigma}_k + \epsilon I_p \quad (\text{avec } \epsilon = 10^{-4})
 \end{equation}
-Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de notre classe \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape critique de régularisation.
 
+Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de nos deux classes respectives \texttt{LDA} et \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape critique de régularisation.
+% --- 2.4.3 ---
+\subsubsection{Implémentation LDA}
+% TODO daniel je te laisse compléter
+
+
+
+% --- 2.4.4 ---
+\subsubsection{Implémentation QDA (Pseudo-code)}
 \begin{algorithm}[H]
 \SetAlgoLined
 \KwData{Matrice d'entraînement $X$, Labels $y$, Nouvelle donnée $x$ à prédire}
@@ -257,13 +261,12 @@ Classes uniques $K \leftarrow \text{unique}(y)$\;
 \label{algo:qda}
 \end{algorithm}
 
-Ce pseudo-code met en évidence la complexité quadratique de l'algorithme : pour chaque prédiction, nous devons calculer une distance de Mahalanobis spécifique à chaque classe, contrairement à la LDA qui n'utilise qu'une seule métrique projetée.
+Ce pseudo-code met en évidence la nature quadratique du modèle. Contrairement à la LDA qui partage une unique matrice de covariance (annulant le terme quadratique), la QDA conserve une matrice $\Sigma_k$ spécifique pour chaque classe (calculée durant la phase \texttt{fit}). Par conséquent, lors de la prédiction, il est nécessaire de calculer une distance de Mahalanobis complète et spécifique à chaque classe, ce qui permet de tracer des frontières de décision courbes.
 
 
 
 % --- 2.4.4 ---
 \subsubsection{Classifieur k-NN}
-Pour comparaison, nous utilisons l'algorithme des $k$ plus proches voisins, une méthode non paramétrique. La classe prédite est déterminée par vote majoritaire parmi les $k$ voisins les plus proches au sens de la distance Euclidienne.
 %TODO je vous laisse compléter
 
 
@@ -271,7 +274,7 @@ Pour comparaison, nous utilisons l'algorithme des $k$ plus proches voisins, une 
 % --- 2.4.5 ---
 \subsection{Stratégie de validation}
 % TODO : Expliquer le split (ex: 80% Train, 20% Test) et la validation croisée
-Pour évaluer la capacité de généralisation, nous avons divisé les données de manière stratifiée...
+Pour évaluer la capacité de généralisation, nous avons...
 
 
 
@@ -283,7 +286,7 @@ Pour évaluer la capacité de généralisation, nous avons divisé les données 
 \subsection{Performances des modèles}
 Nous présentons ici les résultats obtenus sur l'ensemble de test.
 
-% EXEMPLE DE TABLEAU POUR LES RÉSULTATS
+% TABLEAU RESULTAT CANCER
 \begin{table}[H]
 \centering
 \begin{tabular}{lcccc}
@@ -295,7 +298,23 @@ QDA & 0.00 & 0.00 & 0.00 & 0.00 \\
 k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset Breast Cancer.}
+\caption{Comparaison des métriques sur le dataset Breast Diagnostic.}
+\label{tab:results_cancer}
+\end{table}
+
+% TABLEAU RESULTAT Telescope
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+\midrule
+LDA & 0.00 & 0.00 & 0.00 & 0.00 \\
+QDA & 0.00 & 0.00 & 0.00 & 0.00 \\
+k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
 \label{tab:results_cancer}
 \end{table}
 

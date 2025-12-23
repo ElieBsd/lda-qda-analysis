@@ -2,6 +2,32 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from qda import QDA
+from sklearn.preprocessing import StandardScaler
+
+def standardize_data(X_train, X_test, y_train, y_test):
+    """
+    Applique la standardisation (StandardScaler) sur les données.
+    Suit la règle stricte : fit sur train, transform sur test.
+    Convertit le tout en tableaux NumPy.
+    
+    Args:
+        X_train, X_test : DataFrames ou Arrays des features
+        y_train, y_test : Series ou Arrays des labels
+        
+    Returns:
+        X_train_np, X_test_np, y_train_np, y_test_np (Toutes en numpy array)
+    """
+
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
+    return (
+        np.array(X_train_scaled), 
+        np.array(X_test_scaled), 
+        np.array(y_train), 
+        np.array(y_test)
+    )
+
 
 def plot_decision_boundary(X, y, feature_names, title="Frontière de Décision QDA"):
     #On garde que les 2 premières colonnes pour la visualisation
