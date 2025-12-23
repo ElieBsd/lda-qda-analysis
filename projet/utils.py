@@ -6,6 +6,41 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import StratifiedKFold
 from metrics import Metrics
 
+import matplotlib.pyplot as plt
+import seaborn as sns
+from pathlib import Path
+
+def plot_correlation_heatmap(X, title, figsize=(12, 10)):
+    """
+    Génère, affiche et sauvegarde une heatmap de corrélation pour un DataFrame donné.
+    
+    Args:
+        X (pd.DataFrame): Le dataframe contenant les features (variables numériques).
+        title (str): Le titre du graphique.
+        figsize (tuple): La taille de la figure (largeur, hauteur).
+    """
+    
+    corr_matrix = X.corr()
+    
+    plt.figure(figsize=figsize)
+    sns.heatmap(corr_matrix, 
+                cmap='coolwarm', 
+                center=0, 
+                annot=False, 
+                linewidths=0.5,
+                square=True,
+                cbar_kws={"shrink": .5})
+
+    plt.title(title, fontsize=16)
+    plt.tight_layout()
+    
+    filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
+    plt.savefig(f"graph/{filename}.png", dpi=300, bbox_inches='tight')
+    plt.show()
+    plt.close()
+
+
+
 def standardize_data(X_train, X_test, y_train, y_test):
     """
     Applique la standardisation (StandardScaler) sur les données.

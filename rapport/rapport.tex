@@ -169,6 +169,34 @@ La fonction discriminante conserve sa forme quadratique complète :
 Les frontières de décision sont des sections coniques (ellipsoïdes, paraboles), offrant une plus grande flexibilité pour séparer des classes aux variances hétérogènes.
 
 
+% --- 2.3.4 ---
+\subsubsection{Estimation des Paramètres (Maximum de Vraisemblance)}
+Les paramètres du modèle sont estimés à partir des données d'apprentissage $\mathcal{D} = \{(x_i, g_i)\}_{i=1}^N$ par la méthode du Maximum de Vraisemblance.
+
+Pour chaque classe $k \in \{1, \dots, K\}$, soit $N_k$ le nombre d'observations dans la classe $k$. Les estimateurs sont définis par :
+
+\begin{itemize}
+    \item \textbf{Probabilité a priori ($\hat{\pi}_k$) :} Correspond à la fréquence d'apparition de la classe.
+    \begin{equation}
+        \hat{\pi}_k = \frac{N_k}{N}
+    \end{equation}
+    
+    \item \textbf{Moyenne empirique ($\hat{\mu}_k$) :}
+    \begin{equation}
+        \hat{\mu}_k = \frac{1}{N_k} \sum_{i: g_i=k} x_i
+    \end{equation}
+    
+    \item \textbf{Matrice de Covariance empirique ($\hat{\Sigma}_k$) :}
+    \begin{equation}
+        \hat{\Sigma}_k = \frac{1}{N_k - 1} \sum_{i: g_i=k} (x_i - \hat{\mu}_k)(x_i - \hat{\mu}_k)^T
+    \end{equation}
+\end{itemize}
+
+Dans le cas de la LDA, la matrice commune "pooled" est calculée comme une moyenne pondérée des matrices intra-classes :
+\begin{equation}
+    \hat{\Sigma}_{pooled} = \sum_{k=1}^K \frac{N_k - 1}{N - K} \hat{\Sigma}_k
+\end{equation}
+
 
 
 % --- 2.4 ---
@@ -215,6 +243,18 @@ Pour permettre l'inversion, nous avons implémenté une régularisation sur la d
 \begin{equation}
     \hat{\Sigma}_k^{reg} = \hat{\Sigma}_k + \epsilon I_p \quad (\text{avec } \epsilon = 10^{-4})
 \end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/heatmap_correlation_cancer.png}
+    \caption{Matrice de corrélation du jeu de données \textit{Breast Cancer}. Les zones rouge vif indiquent une corrélation positive quasi-totale ($\rho \approx 1.0$), notamment entre le Rayon, le Périmètre et l'Aire.}
+    \label{fig:heatmap_cancer}
+\end{figure}
+
+\paragraph{Justification de la Régularisation :}
+Comme l'illustre la Figure \ref{fig:heatmap_cancer}, le jeu de données \textit{Breast Cancer} présente une \textbf{multicolinéarité parfaite} entre variables géométriques (Rayon/Périmètre/Aire), rendant les matrices de covariance singulières. Bien que ce phénomène soit moins critique pour le jeu de données \textit{Telescope}, l'inversion de matrices reste une opération sensible aux erreurs d'arrondi numérique.
+
+C'est pourquoi nous avons généralisé l'usage d'une \textbf{régularisation de Tikhonov} ($\hat{\Sigma}_{reg} = \hat{\Sigma} + \epsilon I$, avec $\epsilon=10^{-4}$) pour l'ensemble des modèles. Cela garantit l'inversibilité systématique et la stabilité numérique des classifieurs (LDA et QDA) sans dégrader les performances.
 
 Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de nos deux classes respectives \texttt{LDA} et \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape critique de régularisation.
 % --- 2.4.3 ---
@@ -291,14 +331,14 @@ Nous présentons ici les résultats obtenus sur l'ensemble de test.
 \centering
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
 LDA & 0.00 & 0.00 & 0.00 & 0.00 \\
-QDA & 0.00 & 0.00 & 0.00 & 0.00 \\
+QDA & 97.37 & 92.36 & 100.00 & 96.30 \\
 k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset Breast Diagnostic.}
+\caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
 \label{tab:results_cancer}
 \end{table}
 
@@ -307,10 +347,10 @@ k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \centering
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
 LDA & 0.00 & 0.00 & 0.00 & 0.00 \\
-QDA & 0.00 & 0.00 & 0.00 & 0.00 \\
+QDA & 77.89 & 76.38 & 94.60 & 84.52 \\
 k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
 \end{tabular}
