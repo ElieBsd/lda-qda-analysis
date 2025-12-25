@@ -60,6 +60,7 @@ Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire
 \end{abstract}
 
 % --- TABLE DES MATIÈRES ---
+\newpage
 \tableofcontents
 \newpage
 
@@ -91,19 +92,73 @@ Nous appliquons ces méthodes à deux problèmes distincts :
 \subsection{Description des données d'apprentissage}
 \label{sec:datasets}
 
+Pour les deux jeux de données, les fichiers CSV ont été lus à l’aide de la bibliothèque pandas (citation de panda ici ??), en tenant compte de spécifications particulières liées au format (présence de guillemets parasites). Les données ont été extraites par colonne et structurées correctement avant l’analyse. Dans les deux cas, le jeu de données a été divisé en 80\% pour l’entraînement et 20\% pour le test.  La fonction \text{train\_test\_split} de \text{scikit-learn} a été utilisée avec \text{random\_state} = 10 afin de garantir la reproductibilité des résultats.
+
 \paragraph{Dataset 1 : Breast Cancer Wisconsin (Diagnostic)}
-Ce jeu de données contient 30 variables continues dérivées d'images numérisées. La variable cible est binaire (M = Maligne, B = Bénigne).
-% TODO simon je te laisse compléter
+Ce jeu de données comprend $30$ variables continues (réelles) dérivées d'images numérisées. Ces variables sont structurées autour de $10$ caractéristiques fondamentales :
+
+\begin{itemize}
+    \item \textit{radius} (rayon), \textit{texture}, \textit{perimeter} (périmètre), \textit{area} (surface) ;
+    \item \textit{smoothness} (lissage), \textit{compactness} (compacité), \textit{concavity} (concavité) ;
+    \item \textit{concave points}, \textit{symmetry} (symétrie) et \textit{fractal dimension} (dimension fractale).
+\end{itemize}
+
+Pour chaque caractéristique, trois mesures statistiques ont été calculées : la valeur moyenne (\textit{mean}), l'erreur standard (\textit{standard error}) et la valeur maximale (\textit{worst}), portant ainsi le total à $30$ prédicteurs.
+
+La variable cible est binaire (M = Maligne, B = Bénigne). Pour les besoins de la modélisation, cette variable a été transformée en variable numérique :  $M$ (Maligne) $\rightarrow 1$ et $B$ (Bénigne) $\rightarrow 0$.
+
+D'après la documentation officielle du jeu de données, \textbf{aucune valeur manquante} n'est attendue. Cette affirmation a été vérifiée après l'importation des données à l'aide de la méthode \texttt{isnull()}.
 
 \paragraph{Dataset 2 : MAGIC Gamma Telescope}
 Ce jeu de données comprend des mesures physiques (variables continues) pour classer des événements électromagnétiques.
-% TODO simon je te laisse compléter
+
+La variable cible est binaire, distinguant les classes $g$ (\textit{gamma}, signal) et $h$ (\textit{hadron}, bruit de fond). Pour les besoins de la modélisation, cette variable a été transformée en variable numérique selon la règle suivante : 
+$g \rightarrow 1$ et $h \rightarrow 0$.
+
+Les variables indépendantes sont composées de $10$ variables continues, correspondant à différents paramètres décrivant la forme et la distribution spatiale des images. Toutes ces variables sont de type numérique continu.
+
+Selon la documentation officielle, aucune valeur manquante n'est attendue dans ce jeu de données. Cette information a été confirmée par une vérification après importation à l'aide de la méthode \texttt{isnull()}.
+
 
 
 
 % --- 2.2 ---
 \subsection{Analyse Descriptive Exploratoire (EDA)}
-% TODO simon je te laisse compléter
+
+\subsubsection{Breast Cancer Wisconsin}
+
+Les \textbf{statistiques descriptives} (moyenne, écart-type, quartiles, minimum et maximum) ont été calculées pour les variables indépendantes. L'analyse met en évidence les points suivants :
+
+\begin{itemize}
+    \item \textbf{Échelles hétérogènes :} Les variables présentent des échelles très disparates (par exemple \texttt{area\_mean} comparée à \texttt{fractal\_dim\_mean}).
+    \item \textbf{Asymétrie :} Les distributions ne sont pas parfaitement symétriques et présentent parfois des valeurs extrêmes.
+\end{itemize}
+
+Ces observations suggèrent qu'une \textbf{standardisation} des variables (par exemple via un \textit{StandardScaler}) sera nécessaire pour les modèles sensibles à l'échelle des données.
+
+\paragraph{Déséquilibre des classes}
+La distribution des étiquettes (\textit{labels}) dans l'ensemble d'entraînement montre que la classe bénigne ($0$) est majoritaire (environ $65\,\%$) tandis que la classe maligne ($1$) est minoritaire (environ $35\,\%$). Toutefois, le déséquilibre n'étant pas extrême, le recours à des techniques de rééchantillonnage n'a pas été jugé nécessaire.
+
+\paragraph{Présence d'outliers}
+L'examen des statistiques révèle que certaines variables présentent des valeurs maximales très éloignées du troisième quartile ($75^{e}$ percentile). Cela indique la présence potentielle d'\textit{outliers}, notamment pour les variables liées à la morphologie des noyaux cellulaires. Cependant, ces valeurs restant plausibles d'un point de vue biologique, elles ont été conservées pour l'analyse.
+
+\subsubsection{MAGIC Gamma Telescope}
+
+Les \textbf{statistiques descriptives} mettent en évidence les points suivants :
+
+\begin{itemize}
+    \item \textbf{Échelles hétérogènes :} Les variables présentent des échelles très disparates (par exemple \texttt{fSize} comparée à \texttt{fDist} ou \texttt{fLength}).
+    \item \textbf{Asymétrie :} Plusieurs distributions sont asymétriques, présentant des valeurs maximales élevées.
+    \item \textbf{Valeurs négatives :} Certaines variables (notamment \texttt{fAsym}, \texttt{fM3Long} et \texttt{fM3Trans}) possèdent des valeurs négatives, ce qui est cohérent avec leur interprétation physique.
+\end{itemize}
+
+Ces observations suggèrent qu'une normalisation ou une standardisation des données sera nécessaire avant l'étape de modélisation.
+
+\paragraph{Déséquilibre des étiquettes}
+Dans l'ensemble d'entraînement, la classe \textit{gamma} (signal) représente environ $65\,\%$, tandis que la classe \textit{hadron} (bruit de fond) représente environ $35\,\%$. Les étiquettes sont donc modérément déséquilibrées, ce qui est conforme à la documentation précisant que la classe \textit{hadron} est sous-représentée pour des raisons techniques.
+
+\paragraph{Présence d'outliers}
+L'analyse met en évidence des valeurs extrêmes pour certaines variables (par exemple \texttt{fLength}, \texttt{fWidth}, \texttt{fAsym} ou \texttt{fM3Long}). Bien que ces \textit{outliers} soient statistiquement marqués, ils restent physiquement plausibles car ils correspondent à des événements énergétiques rares. Par conséquent, aucune suppression d'individus n'a été effectuée à ce stade de l'étude.
 
 
 
