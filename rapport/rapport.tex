@@ -66,7 +66,7 @@ Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire
 
 % --- SECTION 1 : INTRODUCTION --- qqch à redire ?
 \section{Introduction}
-
+\label{sec:intro}
 \subsection{Objectifs du projet}
 L'objectif principal de ce travail est d'étudier en profondeur les mécanismes de l'Analyse Discriminante (LDA et QDA) en tant qu'outils d'apprentissage supervisé pour des données tabulaires. Au-delà de l'utilisation de librairies existantes, ce projet vise à implémenter ces algorithmes mathématiquement pour comprendre l'estimation des paramètres (moyennes, covariances, priors) et le calcul des probabilités a posteriori.
 
@@ -124,6 +124,7 @@ Selon la documentation officielle, aucune valeur manquante n'est attendue dans c
 
 % --- 2.2 ---
 \subsection{Analyse Descriptive Exploratoire (EDA)}
+\label{sec:eda}
 
 \subsubsection{Breast Cancer Wisconsin}
 
@@ -165,7 +166,7 @@ L'analyse met en évidence des valeurs extrêmes pour certaines variables (par e
 % --- 2.3 ---
 \subsection{Formalisation mathématique des modèles}
 L'Analyse Discriminante (LDA et QDA) est une approche générative modélisant la probabilité conditionnelle des classes $P(G|X)$ via la règle de Bayes. Cette section s'appuie sur la formalisation proposée par \cite{hastie2009}.
-
+\label{sec:maths}
 
 % --- 2.3.1 ---
 \subsubsection{Fonction Discriminante et Règle de Bayes}
@@ -278,6 +279,7 @@ L'implémentation repose sur les librairies suivantes :
 
 % --- 2.4.2 ---
 \subsubsection{Prétraitement des Données et Stabilité Numérique}
+\label{sec:pretraitement}
 \textbf{Stratégie de Prétraitement et Standardisation : }
 Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$). 
 
@@ -301,7 +303,7 @@ Pour permettre l'inversion, nous avons implémenté une régularisation sur la d
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/heatmap_correlation_cancer.png}
+    \includegraphics[width=0.75\textwidth]{images/Matrice_de_Corrélation_Breast_Cancer.png.png}
     \caption{Matrice de corrélation du jeu de données \textit{Breast Cancer}. Les zones rouge vif indiquent une corrélation positive quasi-totale ($\rho \approx 1.0$), notamment entre le Rayon, le Périmètre et l'Aire.}
     \label{fig:heatmap_cancer}
 \end{figure}
@@ -314,6 +316,7 @@ C'est pourquoi nous avons généralisé l'usage d'une \textbf{régularisation de
 Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de nos deux classes respectives \texttt{LDA} et \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape critique de régularisation.
 % --- 2.4.3 ---
 \subsubsection{Implémentation LDA}
+\label{sec:pseudo_lda}
 
 L'Analyse Discriminante Linéaire a été implémentée intégralement \textit{from scratch} selon la formulation probabiliste présentée dans la Section 2.3.2. L'implémentation suit strictement les équations issues du Maximum de Vraisemblance, telles que décrites dans \cite{hastie2009}.
 
@@ -335,28 +338,45 @@ La matrice $\hat{\Sigma}_{pooled}$ est ensuite inversée une seule fois, ce qui 
 
 \begin{algorithm}[H]
 \SetAlgoLined
-\KwData{$X$ (Train), $y$ (Labels), $x$ (Nouvelle donnée)}
-\KwParam{$\epsilon = 10^{-4}$}
+\KwData{Matrice d'entraînement $X$, Labels $y$, Nouvelle donnée $x$ à prédire}
+\KwParam{$\epsilon = 10^{-4}$ (facteur de régularisation)}
 \KwResult{Classe prédite $\hat{y}$}
 
-\vspace{0.1cm}
-\textbf{Fit :}\\
-Initialiser $\Sigma_{pooled} \leftarrow 0$\;
-\For{chaque classe $k$}{
-    $\hat{\pi}_k \leftarrow N_k / N$, \quad $\hat{\mu}_k \leftarrow \text{mean}(X_k)$\;
-    $\hat{\Sigma}_k \leftarrow \text{cov}(X_k)$\;
-    $\Sigma_{pooled} \leftarrow \Sigma_{pooled} + (N_k - 1)\hat{\Sigma}_k$\;
-}
-$\hat{\Sigma} \leftarrow \Sigma_{pooled} / (N - K) + \epsilon I$\;
-$Inv\Sigma \leftarrow \hat{\Sigma}^{-1}$ \tcp*[r]{Inversion unique}
+\vspace{0.2cm}
+\textbf{Phase 1 : Entraînement (fit)}\\
+Classes uniques $K \leftarrow \text{unique}(y)$\;
+$N \leftarrow \text{count}(X)$\;
+$\hat{\Sigma}_{pooled} \leftarrow 0$ \tcp*[r]{Initialisation matrice commune}
 
-\vspace{0.1cm}
-\textbf{Predict :}\\
-\For{chaque classe $k$}{
-    $\delta_k(x) \leftarrow x^T Inv\Sigma \hat{\mu}_k - \frac{1}{2}\hat{\mu}_k^T Inv\Sigma \hat{\mu}_k + \ln(\hat{\pi}_k)$\;
+\For{chaque classe $k$ dans $K$}{
+    $X_k \leftarrow$ sous-ensemble des lignes de $X$ où $y=k$\;
+    $N_k \leftarrow \text{count}(X_k)$\;
+    $\hat{\pi}_k \leftarrow N_k / N$ \tcp*[r]{Prior}
+    $\hat{\mu}_k \leftarrow \text{mean}(X_k, \text{axis}=0)$ \tcp*[r]{Moyenne}
+    $\Sigma_k \leftarrow \text{cov}(X_k)$ \tcp*[r]{Covariance empirique}
+    
+    \tcp{Accumulation pondérée (Scatter Matrix)}
+    $\hat{\Sigma}_{pooled} \leftarrow \hat{\Sigma}_{pooled} + (N_k - 1) \cdot \Sigma_k$\;
+    Stocker $\{\hat{\pi}_k, \hat{\mu}_k\}$ dans le modèle\;
 }
-\Return $\operatorname{argmax}(\delta(x))$
-\caption{Implémentation LDA}
+\tcp{Normalisation et Régularisation globale}
+$\hat{\Sigma} \leftarrow \hat{\Sigma}_{pooled} / (N - \text{count}(K))$\;
+$\hat{\Sigma} \leftarrow \hat{\Sigma} + \epsilon I$\;
+
+\vspace{0.2cm}
+\textbf{Phase 2 : Prédiction (predict)}\\
+$Inv\Sigma \leftarrow \hat{\Sigma}^{-1}$ \tcp*[r]{Une seule inversion globale}
+\For{chaque classe $k$ dans $K$}{
+    Recupérer $\hat{\pi}_k, \hat{\mu}_k$\;
+    
+    \tcp{Calcul du score discriminant linéaire $\delta_k(x)$}
+    $Terme1 \leftarrow x^T \cdot Inv\Sigma \cdot \hat{\mu}_k$\;
+    $Terme2 \leftarrow -\frac{1}{2} \cdot \hat{\mu}_k^T \cdot Inv\Sigma \cdot \hat{\mu}_k$\;
+    $Scores[k] \leftarrow Terme1 + Terme2 + \ln(\hat{\pi}_k)$\;
+}
+\Return $\operatorname{argmax}(Scores)$ \tcp*[r]{Classe avec le score max}
+
+\caption{Implémentation LDA (Fit \& Predict)}
 \label{algo:lda}
 \end{algorithm}
 
@@ -372,6 +392,7 @@ La classe prédite correspond à celle maximisant ce score. Cette formulation co
 L'implémentation finale est encapsulée dans une classe \texttt{LDA} disposant des méthodes \texttt{fit()} et \texttt{predict()}, permettant une intégration homogène avec les procédures de validation croisée et d'évaluation des performances.
 % --- 2.4.4 ---
 \subsubsection{Implémentation QDA (Pseudo-code)}
+\label{sec:pseudo_qda}
 \begin{algorithm}[H]
 \SetAlgoLined
 \KwData{Matrice d'entraînement $X$, Labels $y$, Nouvelle donnée $x$ à prédire}
@@ -399,7 +420,7 @@ Classes uniques $K \leftarrow \text{unique}(y)$\;
     $Diff \leftarrow (x - \hat{\mu}_k)$\;
     $Dist \leftarrow Diff^T \cdot Inv\Sigma \cdot Diff$\;
     
-    \tcp{Calcul du score discriminant $\delta_k(x)$}
+    \tcp{Calcul du score discriminant quadratique $\delta_k(x)$}
     $Scores[k] \leftarrow -\frac{1}{2} \cdot LogDet - \frac{1}{2} \cdot Dist + \ln(\hat{\pi}_k)$\;
 }
 \Return $\operatorname{argmax}(Scores)$ \tcp*[r]{Classe avec le score max}
@@ -414,18 +435,20 @@ Ce pseudo-code met en évidence la nature quadratique du modèle. Contrairement 
 
 % --- 2.4.5 ---
 \subsubsection{Classifieur k-NN}
+\label{sec:knn}
 %TODO je vous laisse compléter
 
 
 
 % --- 2.4.6 ---
 \subsection{Stratégie de validation}
+\label{sec:valid}
 % TODO : Expliquer le split (ex: 80% Train, 20% Test) et la validation croisée
 Pour évaluer la capacité de généralisation, nous avons...
 
 
 
-
+\newpage
 % --- SECTION 3 : RÉSULTATS ---
 \section{Résultats}
 
@@ -440,7 +463,7 @@ Nous présentons ici les résultats obtenus sur l'ensemble de test.
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 96.49 & 100.00 & 89.74 & 94.59.00 \\
+LDA & 96.49 & 100.00 & 89.74 & 94.59 \\
 QDA & 98.25 & 95.12 & 100.00 & 97.50 \\
 k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
@@ -469,13 +492,82 @@ k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 
 % --- 3.2 ---
 \subsection{Comparaisons et Interprétations}
-% TODO : Commenter les différences
-Nous observons que...
+\label{sec:comparaison}
+Cette section détaille l'analyse des performances obtenues pour chaque modèle sur les ensembles de test, ainsi qu'une comparaison critique de leurs capacités de généralisation.
+
+\subsubsection{Analyse des résultats : Analyse Discriminante Linéaire (LDA)}
+
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, le modèle LDA démontre une excellente performance globale avec une Accuracy de 96.49\%. L'aspect le plus marquant est sa \textbf{Précision de 100\%} : le modèle ne commet aucun Faux Positif (aucune tumeur bénigne n'est classée comme maligne). Cependant, le Rappel est de 89.74\%, ce qui signifie que le modèle a manqué 4 cas malins (Faux Négatifs). Dans un contexte de diagnostic médical, ce comportement est risqué, car des patients malades pourraient ne pas être détectés. La stabilité du modèle est confirmée par la validation croisée (Accuracy moyenne de 95.82\% $\pm$ 1.76\%).
+
+Concernant le jeu de données \textbf{MAGIC Gamma Telescope}, les performances sont plus modestes avec une Accuracy de 77.71\%. Le modèle parvient à identifier une grande majorité des signaux Gamma (Rappel de 90.65\%), ce qui est positif pour la détection d'événements. Néanmoins, la Précision de 77.99\% indique qu'un nombre significatif de bruits de fond hadroniques (621 Faux Positifs) sont incorrectement classifiés comme des signaux. Cela suggère que la séparation entre les deux classes n'est pas parfaitement linéaire dans l'espace des caractéristiques.
+
+\subsubsection{Analyse des résultats : Analyse Discriminante Quadratique (QDA)}
+
+L'application de la QDA sur le jeu de données \textbf{Breast Cancer} montre une amélioration notable par rapport à la LDA, atteignant une Accuracy de 98.25\%. Le résultat le plus critique est le \textbf{Rappel de 100\%} : le modèle a détecté l'intégralité des tumeurs malignes (0 Faux Négatif). Bien que la Précision baisse légèrement à 95.12\% (2 Faux Positifs), ce compromis est nettement préférable dans un contexte médical où la priorité est de ne manquer aucun cas pathologique. La validation croisée soutient cette robustesse avec une Accuracy moyenne de 95.60\%.
+
+Pour le dataset \textbf{MAGIC Gamma Telescope}, la QDA offre des résultats très similaires à la LDA en termes d'exactitude globale (77.89\%). On note cependant une augmentation du Rappel à 94.60\%, au prix d'une légère baisse de la Précision (76.38\%). Le modèle quadratique semble mieux capturer la dispersion des événements Gamma, mais peine toujours à filtrer efficacement le bruit de fond, ce qui laisse supposer que les distributions des classes se chevauchent significativement, limitant l'apport d'une frontière quadratique.
+
+\subsubsection{Analyse des résultats : k-Nearest Neighbors (k-NN)}
+
+\textit{TODO}
+% TODO: analyse des résultats k-NN 
+
+\subsubsection{Comparaison des modèles}
+
+\paragraph{LDA vs QDA}
+La comparaison entre l'Analyse Discriminante Linéaire et Quadratique met en évidence l'impact de l'hypothèse d'homoscédasticité (matrices de covariance communes).
+
+Sur le jeu de données \textbf{Breast Cancer}, la QDA surpasse la LDA (F1-score de 97.50\% contre 94.59\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, trop rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA excelle (Rappel parfait).
+
+Sur le jeu de données \textbf{MAGIC Telescope}, les deux modèles affichent des performances comparables (F1-score autour de 84-85\%). Cela indique que la structure sous-jacente des données ne bénéficie pas significativement de la flexibilité supplémentaire de la QDA. L'augmentation de la variance du modèle QDA (plus de paramètres à estimer) n'est pas compensée par une réduction suffisante du biais, rendant la LDA tout aussi pertinente et plus parcimonieuse pour ce problème spécifique.
+
+%jsp si on va tracer des graphiques pour k-NN, si oui alors on pourra mettre cette section en dessous de la comparaison avec k-NN
+\subsubsection{Visualisation des Frontières de Décision}
+La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de géométrie entre les deux classifieurs. On observe clairement la linéarité de la frontière LDA (gauche) par rapport à la flexibilité ellipsoïdale de la QDA (droite).
+
+\begin{figure}[H]
+    \centering
+    % Ligne 1 : Breast Cancer
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/LDA_Frontière_Linéaire_Cancer.png}
+        \caption{LDA - Breast Cancer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/QDA_Frontière_Quadratique_Cancer.png}
+        \caption{QDA - Breast Cancer}
+    \end{subfigure}
+    
+    \vspace{0.5cm} % Espacement vertical entre les lignes
+    
+    % Ligne 2 : Telescope
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/LDA_Frontière_Linéaire_Telescope.png}
+        \caption{LDA - MAGIC Telescope}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/QDA_Frontière_Quadratique_Telescope.png}
+        \caption{QDA - MAGIC Telescope}
+    \end{subfigure}
+    
+    \caption{Comparaison des frontières de décision LDA (gauche) et QDA (droite) projetées sur les deux premiers axes discriminants.}
+    \label{fig:decision_boundaries}
+\end{figure}
+
+\paragraph{Comparaison avec k-NN}
+\textit{TODO}
+% TODO: comparaison LDA/QDA vs k-NN
 
 
 
 % --- 3.3 ---
 \subsection{Analyse de sensibilité}
+\label{sec:sensibilite}
 
 Cette section vise à analyser la robustesse et la capacité de généralisation de l'Analyse Discriminante Linéaire face à différentes perturbations contrôlées des données d'apprentissage.
 
@@ -485,13 +577,13 @@ Nous avons étudié l'évolution des performances de la LDA sur un jeu de test f
 
 \begin{figure}[H]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \includegraphics[width=\textwidth]{../projet/graph/LDA_Learning_Curve_Breast_Cancer.png}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{images/LDA_Learning_Curve_Breast_Cancer.png}
         \caption{Breast Cancer}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \includegraphics[width=\textwidth]{../projet/graph/LDA_Learning_Curve_MAGIC_Telescope.png}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{images/LDA_Learning_Curve_MAGIC_Telescope.png}
         \caption{MAGIC Telescope}
     \end{subfigure}
     \caption{Courbes d'apprentissage LDA.}
@@ -516,13 +608,13 @@ où $\lambda$ contrôle l'intensité du bruit.
 
 \begin{figure}[H]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_features_Breast_Cancer.png}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{images/LDA_Noise_features_Breast_Cancer.png}
         \caption{Breast Cancer}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_features_MAGIC_Telescope.png}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{images/LDA_Noise_features_MAGIC_Telescope.png}
         \caption{MAGIC Telescope}
     \end{subfigure}
     \caption{Sensibilité au bruit sur les features.}
@@ -540,13 +632,13 @@ Nous avons également étudié l'impact d'un bruit sur la variable dépendante v
 
 \begin{figure}[H]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_labels_Breast_Cancer.png}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{images/LDA_Noise_labels_Breast_Cancer.png}
         \caption{Breast Cancer}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_labels_MAGIC_Telescope.png}
+    \begin{subfigure}[b]{0.49\textwidth}
+        \includegraphics[width=\textwidth]{images/LDA_Noise_labels_MAGIC_Telescope.png}
         \caption{MAGIC Telescope}
     \end{subfigure}
     \caption{Sensibilité au bruit sur les labels.}
@@ -562,6 +654,7 @@ Le phénomène est particulièrement marqué pour le dataset Breast Cancer, où 
 
 % --- 3.4 ---
 \subsection{Limitations}
+\label{sec:limit}
 % TODO : Discuter des hypothèses blabla
 
 
@@ -569,6 +662,7 @@ Le phénomène est particulièrement marqué pour le dataset Breast Cancer, où 
 
 % --- SECTION 4 : CONCLUSIONS ---
 \section{Conclusions}
+\label{sec:conclusion}
 Ce projet a permis de mettre en évidence les forces et faiblesses de l'analyse discriminante...
 % TODO blabla
 
@@ -618,13 +712,13 @@ JMLR.
 
 % --- ANNEXES ---
 \appendix
-\section{Contributions individuelles}
-Conformément aux directives, voici la répartition du travail :
+\section{Contributions individuelles} %TODO a completer
+Conformément aux directives, voici la répartition du travail : A COMPLETER
 \begin{itemize}
-    \item \textbf{Bussod Elie :} 
-    \item \textbf{Dosh Daniel :} 
+    \item \textbf{Bussod Elie :} \ref{sec:intro} ; \ref{sec:maths} ; \ref{sec:pretraitement} ; \ref{sec:pseudo_qda} ; \ref{sec:comparaison}
+    \item \textbf{Dosh Daniel :} \ref{sec:pseudo_lda} ; \ref{sec:sensibilite}
     \item \textbf{Kolgeci Agon :} 
-    \item \textbf{Lévy Simon :} 
+    \item \textbf{Lévy Simon :} \ref{sec:datasets} ; \ref{sec:eda}
     \item \textbf{Maendly Antoine :} 
 \end{itemize}
 
