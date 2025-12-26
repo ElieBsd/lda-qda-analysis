@@ -569,7 +569,7 @@ La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de 
 \subsection{Analyse de sensibilité}
 \label{sec:sensibilite}
 
-Cette section vise à analyser la robustesse et la capacité de généralisation de l'Analyse Discriminante Linéaire face à différentes perturbations contrôlées des données d'apprentissage.
+Cette section vise à analyser la robustesse et la capacité de généralisation de l'Analyse Discriminante Linéaire face à différentes perturbations contrôlées des données d'apprentissage. On met aussi en évidence les phénomènes de sous-apprentissage/sur-apprentissage.
 
 \subsubsection{Influence du volume de données d'apprentissage}
 
@@ -593,10 +593,11 @@ Nous avons étudié l'évolution des performances de la LDA sur un jeu de test f
 Pour chaque sous-ensemble, une standardisation est effectuée exclusivement sur les données d'apprentissage correspondantes, puis appliquée au jeu de test, afin d'éviter toute fuite d'information.
 
 \paragraph{Breast Cancer.}
-Les résultats montrent une augmentation rapide des performances dès les premiers pourcentages de données utilisées. L'accuracy et le F1-score atteignent rapidement un plateau autour de 95--96\%, indiquant que la LDA parvient à apprendre une frontière de décision stable avec un volume de données relativement limité. Ce comportement suggère une faible variance du modèle et une structure de données favorable à une séparation linéaire.
+Les résultats montrent une augmentation rapide des performances dès les premiers pourcentages de données utilisées. L'accuracy et le F1-score atteignent rapidement un plateau autour de 95--96\%, indiquant que la LDA parvient à apprendre une frontière de décision stable avec un volume de données relativement limité. Ce comportement suggère une faible variance du modèle et une structure de données favorable à une séparation linéaire. On semble éviter un sur-apprentissage où le modèle se perdrait dans des détails non pertinents. 
 
 \paragraph{MAGIC Gamma Telescope.}
-À l'inverse, les performances sur le dataset MAGIC restent quasiment constantes quel que soit le volume de données utilisé. Cette stagnation indique que la limitation principale du modèle provient d'un biais de modélisation : la frontière de décision linéaire imposée par la LDA est insuffisante pour capturer la complexité intrinsèque des données, et l'ajout de nouvelles observations n'améliore pas significativement la performance.
+À l'inverse, les performances sur le dataset MAGIC restent quasiment constantes quel que soit le volume de données utilisé. On est dans un cas de sous-apprentissage. L'ajout de données n'aide pas car le modèle est trop simple pour le problème, ce qui caractérise le sous-apprentissage. Cette stagnation indique que la limitation principale du modèle provient d'un biais de modélisation : la frontière de décision linéaire imposée par la LDA est insuffisante pour capturer la complexité intrinsèque des données, et l'ajout de nouvelles observations n'améliore pas significativement la performance. 
+
 
 \subsubsection{Robustesse au bruit sur les variables indépendantes}
 
@@ -623,6 +624,7 @@ où $\lambda$ contrôle l'intensité du bruit.
 
 \paragraph{Analyse.}
 Pour le dataset Breast Cancer, la LDA montre une bonne robustesse aux faibles et moyens niveaux de bruit, avec une dégradation progressive des performances lorsque le bruit devient important. Cette robustesse s'explique par la forte redondance et la corrélation élevée entre les variables morphologiques, mise en évidence lors de l'analyse exploratoire.
+
 
 Sur le dataset MAGIC Gamma Telescope, l'ajout de bruit entraîne une diminution plus marquée et monotone des performances. Les corrélations entre variables étant plus faibles et plus hétérogènes, le signal discriminant est plus fragile face aux perturbations aléatoires.
 
@@ -718,7 +720,7 @@ Conformément aux directives, voici la répartition du travail : A COMPLETER
     \item \textbf{Bussod Elie :} \ref{sec:intro} ; \ref{sec:maths} ; \ref{sec:pretraitement} ; \ref{sec:pseudo_qda} ; \ref{sec:comparaison}
     \item \textbf{Dosh Daniel :} \ref{sec:pseudo_lda} ; \ref{sec:sensibilite}
     \item \textbf{Kolgeci Agon :} 
-    \item \textbf{Lévy Simon :} \ref{sec:datasets} ; \ref{sec:eda}
+    \item \textbf{Lévy Simon :} \ref{sec:datasets} ; \ref{sec:eda} ; \ref{sec:sensibilite}
     \item \textbf{Maendly Antoine :} 
 \end{itemize}
 
