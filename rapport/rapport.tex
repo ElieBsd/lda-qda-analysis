@@ -92,7 +92,7 @@ Nous appliquons ces méthodes à deux problèmes distincts :
 \subsection{Description des données d'apprentissage}
 \label{sec:datasets}
 
-Pour les deux jeux de données, les fichiers CSV ont été lus à l’aide de la bibliothèque pandas (citation de panda ici ??), en tenant compte de spécifications particulières liées au format (présence de guillemets parasites). Les données ont été extraites par colonne et structurées correctement avant l’analyse. Dans les deux cas, le jeu de données a été divisé en 80\% pour l’entraînement et 20\% pour le test.  La fonction \text{train\_test\_split} de \text{scikit-learn} a été utilisée avec \text{random\_state} = 10 afin de garantir la reproductibilité des résultats.
+Pour les deux jeux de données, les fichiers CSV ont été lus à l'aide de la bibliothèque \textit{pandas} \cite{pandas}, en tenant compte de spécifications particulières liées au format (présence de guillemets parasites). Les données ont été extraites par colonne et structurées correctement avant l'analyse. Dans les deux cas, le jeu de données a été divisé en 80\% pour l'entraînement et 20\% pour le test.  La fonction \text{train\_test\_split} de \text{scikit-learn} a été utilisée avec \text{random\_state} = 10 afin de garantir la reproductibilité des résultats.
 
 \paragraph{Dataset 1 : Breast Cancer Wisconsin (Diagnostic)}
 Ce jeu de données comprend $30$ variables continues (réelles) dérivées d'images numérisées. Ces variables sont structurées autour de $10$ caractéristiques fondamentales :
@@ -314,10 +314,62 @@ C'est pourquoi nous avons généralisé l'usage d'une \textbf{régularisation de
 Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de nos deux classes respectives \texttt{LDA} et \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape critique de régularisation.
 % --- 2.4.3 ---
 \subsubsection{Implémentation LDA}
-% TODO daniel je te laisse compléter
 
+L'Analyse Discriminante Linéaire a été implémentée intégralement \textit{from scratch} selon la formulation probabiliste présentée dans la Section 2.3.2. L'implémentation suit strictement les équations issues du Maximum de Vraisemblance, telles que décrites dans \cite{hastie2009}.
 
+\paragraph{Approche algorithmique.}
+Afin de clarifier la logique d'implémentation et de la comparer à la QDA (Algorithme~\ref{algo:qda}), nous présentons ci-dessous le pseudo-code de notre classe \texttt{LDA} (Algorithme~\ref{algo:lda}). La différence majeure réside dans l'hypothèse d'homoscédasticité, conduisant au calcul d'une unique matrice de covariance commune (\textit{pooled covariance}).
 
+\paragraph{Phase d'apprentissage (fit).}
+À partir des données d'entraînement $X \in \mathbb{R}^{N \times p}$ et des labels $y$, les étapes suivantes sont réalisées :
+\begin{itemize}
+    \item Identification des classes présentes dans $y$.
+    \item Estimation des probabilités a priori $\hat{\pi}_k$ pour chaque classe.
+    \item Calcul des moyennes empiriques $\hat{\mu}_k$.
+    \item Estimation des matrices de covariance intra-classe $\hat{\Sigma}_k$.
+    \item Construction de la matrice de covariance commune $\hat{\Sigma}_{pooled}$ comme moyenne pondérée des covariances intra-classes.
+    \item Application d'une régularisation diagonale $\epsilon I$ afin de garantir l'inversibilité et la stabilité numérique.
+\end{itemize}
+
+La matrice $\hat{\Sigma}_{pooled}$ est ensuite inversée une seule fois, ce qui constitue un avantage computationnel significatif par rapport à la QDA.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\KwData{$X$ (Train), $y$ (Labels), $x$ (Nouvelle donnée)}
+\KwParam{$\epsilon = 10^{-4}$}
+\KwResult{Classe prédite $\hat{y}$}
+
+\vspace{0.1cm}
+\textbf{Fit :}\\
+Initialiser $\Sigma_{pooled} \leftarrow 0$\;
+\For{chaque classe $k$}{
+    $\hat{\pi}_k \leftarrow N_k / N$, \quad $\hat{\mu}_k \leftarrow \text{mean}(X_k)$\;
+    $\hat{\Sigma}_k \leftarrow \text{cov}(X_k)$\;
+    $\Sigma_{pooled} \leftarrow \Sigma_{pooled} + (N_k - 1)\hat{\Sigma}_k$\;
+}
+$\hat{\Sigma} \leftarrow \Sigma_{pooled} / (N - K) + \epsilon I$\;
+$Inv\Sigma \leftarrow \hat{\Sigma}^{-1}$ \tcp*[r]{Inversion unique}
+
+\vspace{0.1cm}
+\textbf{Predict :}\\
+\For{chaque classe $k$}{
+    $\delta_k(x) \leftarrow x^T Inv\Sigma \hat{\mu}_k - \frac{1}{2}\hat{\mu}_k^T Inv\Sigma \hat{\mu}_k + \ln(\hat{\pi}_k)$\;
+}
+\Return $\operatorname{argmax}(\delta(x))$
+\caption{Implémentation LDA}
+\label{algo:lda}
+\end{algorithm}
+
+\paragraph{Phase de prédiction (predict).}
+Pour une nouvelle observation $x$, le score discriminant linéaire est calculé pour chaque classe $k$ selon :
+\[
+\delta_k(x) = x^T \hat{\Sigma}^{-1} \hat{\mu}_k 
+- \frac{1}{2} \hat{\mu}_k^T \hat{\Sigma}^{-1} \hat{\mu}_k 
++ \ln(\hat{\pi}_k)
+\]
+La classe prédite correspond à celle maximisant ce score. Cette formulation conduit à des frontières de décision linéaires dans l'espace des variables.
+
+L'implémentation finale est encapsulée dans une classe \texttt{LDA} disposant des méthodes \texttt{fit()} et \texttt{predict()}, permettant une intégration homogène avec les procédures de validation croisée et d'évaluation des performances.
 % --- 2.4.4 ---
 \subsubsection{Implémentation QDA (Pseudo-code)}
 \begin{algorithm}[H]
@@ -360,13 +412,13 @@ Ce pseudo-code met en évidence la nature quadratique du modèle. Contrairement 
 
 
 
-% --- 2.4.4 ---
+% --- 2.4.5 ---
 \subsubsection{Classifieur k-NN}
 %TODO je vous laisse compléter
 
 
 
-% --- 2.4.5 ---
+% --- 2.4.6 ---
 \subsection{Stratégie de validation}
 % TODO : Expliquer le split (ex: 80% Train, 20% Test) et la validation croisée
 Pour évaluer la capacité de généralisation, nous avons...
@@ -388,8 +440,8 @@ Nous présentons ici les résultats obtenus sur l'ensemble de test.
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 0.00 & 0.00 & 0.00 & 0.00 \\
-QDA & 97.37 & 92.36 & 100.00 & 96.30 \\
+LDA & 96.49 & 100.00 & 89.74 & 94.59.00 \\
+QDA & 98.25 & 95.12 & 100.00 & 97.50 \\
 k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
 \end{tabular}
@@ -404,7 +456,7 @@ k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 0.00 & 0.00 & 0.00 & 0.00 \\
+LDA & 77.71 & 77.99 & 90.65 & 83.84 \\
 QDA & 77.89 & 76.38 & 94.60 & 84.52 \\
 k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
@@ -424,7 +476,87 @@ Nous observons que...
 
 % --- 3.3 ---
 \subsection{Analyse de sensibilité}
-% TODO : Graphiques robustesse blabla
+
+Cette section vise à analyser la robustesse et la capacité de généralisation de l'Analyse Discriminante Linéaire face à différentes perturbations contrôlées des données d'apprentissage.
+
+\subsubsection{Influence du volume de données d'apprentissage}
+
+Nous avons étudié l'évolution des performances de la LDA sur un jeu de test fixe en fonction de la taille du jeu d'apprentissage (de 10\% à 100\%), comme illustré par la Figure \ref{fig:learning_curves}. Les sous-ensembles sont sélectionnés de manière stratifiée afin de préserver les proportions de classes.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../projet/graph/LDA_Learning_Curve_Breast_Cancer.png}
+        \caption{Breast Cancer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../projet/graph/LDA_Learning_Curve_MAGIC_Telescope.png}
+        \caption{MAGIC Telescope}
+    \end{subfigure}
+    \caption{Courbes d'apprentissage LDA.}
+    \label{fig:learning_curves}
+\end{figure}
+
+Pour chaque sous-ensemble, une standardisation est effectuée exclusivement sur les données d'apprentissage correspondantes, puis appliquée au jeu de test, afin d'éviter toute fuite d'information.
+
+\paragraph{Breast Cancer.}
+Les résultats montrent une augmentation rapide des performances dès les premiers pourcentages de données utilisées. L'accuracy et le F1-score atteignent rapidement un plateau autour de 95--96\%, indiquant que la LDA parvient à apprendre une frontière de décision stable avec un volume de données relativement limité. Ce comportement suggère une faible variance du modèle et une structure de données favorable à une séparation linéaire.
+
+\paragraph{MAGIC Gamma Telescope.}
+À l'inverse, les performances sur le dataset MAGIC restent quasiment constantes quel que soit le volume de données utilisé. Cette stagnation indique que la limitation principale du modèle provient d'un biais de modélisation : la frontière de décision linéaire imposée par la LDA est insuffisante pour capturer la complexité intrinsèque des données, et l'ajout de nouvelles observations n'améliore pas significativement la performance.
+
+\subsubsection{Robustesse au bruit sur les variables indépendantes}
+
+Nous avons évalué la robustesse de la LDA face à un bruit additif gaussien appliqué uniquement aux variables d'apprentissage (Figure \ref{fig:noise_features}). Afin de rendre l'analyse indépendante de l'échelle des variables, le bruit est généré proportionnellement à l'écart-type de chaque feature :
+\[
+x_{noisy} = x + \lambda \cdot \sigma_{feature} \cdot \mathcal{N}(0,1),
+\]
+où $\lambda$ contrôle l'intensité du bruit.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_features_Breast_Cancer.png}
+        \caption{Breast Cancer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_features_MAGIC_Telescope.png}
+        \caption{MAGIC Telescope}
+    \end{subfigure}
+    \caption{Sensibilité au bruit sur les features.}
+    \label{fig:noise_features}
+\end{figure}
+
+\paragraph{Analyse.}
+Pour le dataset Breast Cancer, la LDA montre une bonne robustesse aux faibles et moyens niveaux de bruit, avec une dégradation progressive des performances lorsque le bruit devient important. Cette robustesse s'explique par la forte redondance et la corrélation élevée entre les variables morphologiques, mise en évidence lors de l'analyse exploratoire.
+
+Sur le dataset MAGIC Gamma Telescope, l'ajout de bruit entraîne une diminution plus marquée et monotone des performances. Les corrélations entre variables étant plus faibles et plus hétérogènes, le signal discriminant est plus fragile face aux perturbations aléatoires.
+
+\subsubsection{Robustesse au bruit sur la variable dépendante}
+
+Nous avons également étudié l'impact d'un bruit sur la variable dépendante via une stratégie de \textit{label flipping} (Figure \ref{fig:noise_labels}), consistant à inverser aléatoirement un pourcentage croissant des étiquettes d'apprentissage.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_labels_Breast_Cancer.png}
+        \caption{Breast Cancer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{../projet/graph/LDA_Noise_labels_MAGIC_Telescope.png}
+        \caption{MAGIC Telescope}
+    \end{subfigure}
+    \caption{Sensibilité au bruit sur les labels.}
+    \label{fig:noise_labels}
+\end{figure}
+
+\paragraph{Analyse.}
+Dans les deux jeux de données, les performances se dégradent fortement dès que le taux de labels corrompus dépasse 20--30\%. Cette chute rapide est attendue pour un modèle génératif, dont l'estimation des moyennes et des matrices de covariance dépend directement de la qualité des labels.
+
+Le phénomène est particulièrement marqué pour le dataset Breast Cancer, où la séparation initialement nette entre les classes est fortement perturbée par des erreurs d'étiquetage. Ces résultats soulignent la sensibilité intrinsèque de la LDA au bruit sur les labels et l'importance de disposer d'annotations fiables.
 
 
 
@@ -467,6 +599,17 @@ UCI Machine Learning Repository.
 UCI Machine Learning Repository.
 \textit{MAGIC Gamma Telescope Data Set}.
 \url{https://archive.ics.uci.edu/dataset/159/magic+gamma+telescope}
+
+\bibitem{pandas}
+McKinney, W. (2010).
+\textit{Data Structures for Statistical Computing in Python}.
+Proceedings of the 9th Python in Science Conference.
+
+\bibitem{sklearn}
+Pedregosa et al. (2011).
+\textit{Scikit-learn: Machine Learning in Python}.
+JMLR.
+
 
 \end{thebibliography}
 

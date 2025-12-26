@@ -2,8 +2,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from qda import QDA
+from lda import LDA
 from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from metrics import Metrics
 
 import matplotlib.pyplot as plt
@@ -66,12 +67,12 @@ def standardize_data(X_train, X_test, y_train, y_test):
     )
 
 
-def plot_decision_boundary(X, y, feature_names, title="Frontière de Décision QDA"):
+def plot_decision_boundary(model_class, X, y, feature_names, title="Frontière de Décision QDA"):
     #On garde que les 2 premières colonnes pour la visualisation
     X_vis = X[:, :2] # X doit être standardiser
     
     #On ré-entraîne un petit modèle juste pour la visualisation
-    model_vis = QDA()
+    model_vis = model_class()
     model_vis.fit(X_vis, y)
     
     #grille
@@ -158,3 +159,183 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, name="M
         "std_accuracy": std_acc,
         "mean_f1": mean_f1
     }
+
+# 5) Pour l’Analyse Discriminante Lin´eaire, donnez l’´evolution de ces m´etriques sur votre jeu de test initial en fonction:
+    # a)  du volume de donn´ees utilis´ees pour l’apprentissage (diff´erents pourcentages du train set).
+
+def plot_learning_curve(model_class, X_train, y_train, X_test, y_test, dataset_name):
+    """
+    Étudie l'évolution des performances de la LDA sur un jeu de test fixe
+    en fonction du volume de données d'apprentissage.
+    
+    IMPORTANT : Passer X_train et X_test NON STANDARDISÉS (bruts/DataFrames),
+    car la standardisation est refaite à l'intérieur pour éviter le data leakage.
+    """
+
+    print(f"\n--- Learning Curve LDA - {dataset_name} ---")
+
+    np.random.seed(42)  # Reproductibilité
+
+    # On teste de 10% à 100% du jeu d'entraînement
+    percentages = np.linspace(0.1, 1.0, 10)
+    train_sizes = []
+    accuracies = []
+    f1_scores = []
+
+    for p in percentages:
+        # Cas particulier pour p=1.0 (100%) car train_test_split n'accepte pas toujours train_size=1.0 parfaitement
+        if p == 1.0:
+            X_subset, y_subset = X_train, y_train
+        else:
+            # --- Sous-échantillonnage STRATIFIÉ du train set ---
+            X_subset, _, y_subset, _ = train_test_split(
+                X_train, y_train,
+                train_size=p,
+                stratify=y_train, # Garde les proportions de classes
+                random_state=42
+            )
+
+        train_sizes.append(len(X_subset))
+
+        # --- Standardisation CORRECTE (Fit sur subset, Transform sur test) ---
+        scaler = StandardScaler()
+        # On convertit en numpy pour éviter les warnings si c'est des DataFrames
+        X_subset_scaled = scaler.fit_transform(np.array(X_subset))
+        X_test_scaled_fixed = scaler.transform(np.array(X_test))
+
+        # --- Entraînement ---
+        model = model_class()
+        model.fit(X_subset_scaled, y_subset)
+
+        # --- Évaluation sur le TEST FIXE ---
+        preds = model.predict(X_test_scaled_fixed)
+        m = Metrics(y_test, preds)
+
+        accuracies.append(m.accuracy())
+        f1_scores.append(m.F1_score())
+
+        print(
+            f"Train size = {len(X_subset)} ({p:.0%}) | "
+            f"Accuracy = {m.accuracy():.2%} | "
+            f"F1 = {m.F1_score():.2%}"
+        )
+
+    # --- TRACÉ ---
+    plt.figure(figsize=(10, 6))
+    plt.plot(train_sizes, accuracies, 'o-', label='Accuracy', linewidth=2, color='blue')
+    plt.plot(train_sizes, f1_scores, 's-', label='F1 Score', linewidth=2, color='orange')
+
+    plt.title(f"Influence du volume de données - LDA ({dataset_name})")
+    plt.xlabel("Nombre d'échantillons d'entraînement")
+    plt.ylabel("Score sur le jeu de test")
+    plt.grid(True, linestyle='--', alpha=0.7)
+    plt.legend()
+    # On ajuste l'échelle Y pour voir les détails (0.5 à 1.0)
+    plt.ylim(0.5, 1.01)
+
+    # Sauvegarde
+    filename = f"LDA_Learning_Curve_{dataset_name.replace(' ', '_')}.png"
+    plt.savefig(f"graph/{filename}")
+    plt.show()
+
+    # b & c)  des pourcentages diff´erents de bruit dans les donnees d’apprentissage et particulièrement dans les variables indépendantes(b), dans les variable dépendantes(c).
+
+def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, dataset_name, noise_mode='features'):
+    """
+    Étudie la robustesse de la LDA face au bruit introduit UNIQUEMENT
+    dans les données d'apprentissage.
+
+    noise_mode = 'features' : bruit gaussien additif sur X_train (proportionnel à l'écart-type de chaque feature)
+    noise_mode = 'labels'   : label flipping sur y_train
+    """
+
+    print(f"\n--- Analyse de sensibilité au bruit ({noise_mode}) - {dataset_name} ---")
+
+    # --- CORRECTION : Conversion immédiate en Numpy pour éviter les erreurs Pandas ---
+    X_train = np.array(X_train)
+    y_train = np.array(y_train)
+    X_test = np.array(X_test)
+    y_test = np.array(y_test)
+    # -------------------------------------------------------------------------------
+
+    np.random.seed(42)  # Reproductibilité
+
+    accuracies = []
+    f1_scores = []
+
+    if noise_mode == 'features':
+        # On va jusqu'à 2.0 (bruit = 2x l'écart-type naturel du signal)
+        noise_levels = np.linspace(0, 2.0, 11)  
+        xlabel = "Niveau de bruit (Facteur x Ecart-Type feature)"
+
+    elif noise_mode == 'labels':
+        noise_levels = np.linspace(0, 0.5, 11)  # % de labels inversés
+        xlabel = "Pourcentage de labels inversés"
+
+    else:
+        raise ValueError("Mode inconnu. Choisir 'features' ou 'labels'.")
+
+    # Calcul des écarts-types originaux pour calibrer le bruit (si mode features)
+    if noise_mode == 'features':
+        # axis=0 calcule l'écart-type pour chaque colonne (feature)
+        feature_stds = np.std(X_train, axis=0)
+
+    for level in noise_levels:
+
+        # Copies pour ne pas modifier les données originales
+        X_train_noisy = X_train.copy()
+        y_train_noisy = y_train.copy()
+
+        # --- (b) Bruit sur les features ---
+        if noise_mode == 'features':
+            # Génération d'un bruit normal N(0, 1) de même forme que X
+            standard_noise = np.random.normal(0, 1, X_train_noisy.shape)
+            
+            # Mise à l'échelle du bruit : level * sigma_feature * bruit_standard
+            # Maintenant que tout est en numpy, le broadcasting (N, 30) * (30,) fonctionne parfaitement
+            scaled_noise = standard_noise * feature_stds * level
+            
+            X_train_noisy += scaled_noise
+
+        # --- (c) Bruit sur les labels ---
+        elif noise_mode == 'labels':
+            n_samples = len(y_train_noisy)
+            n_flip = int(level * n_samples)
+
+            if n_flip > 0:
+                flip_indices = np.random.choice(n_samples, n_flip, replace=False)
+                # Inversion astucieuse pour 0 et 1 : 1 - y
+                y_train_noisy[flip_indices] = 1 - y_train_noisy[flip_indices]
+
+        # --- Standardisation CORRECTE (Fit sur données sales, Transform sur données propres) ---
+        scaler = StandardScaler()
+        X_train_scaled = scaler.fit_transform(X_train_noisy)
+        # On transforme le test set avec le scaler "sale" pour voir si le modèle tient le coup
+        X_test_scaled = scaler.transform(X_test)
+
+        # --- Entraînement ---
+        model = model_class()
+        model.fit(X_train_scaled, y_train_noisy)
+
+        # --- Évaluation sur TEST PROPRE ---
+        preds = model.predict(X_test_scaled)
+        m = Metrics(y_test, preds)
+
+        accuracies.append(m.accuracy())
+        f1_scores.append(m.F1_score())
+
+    # --- TRACÉ ---
+    plt.figure(figsize=(10, 6))
+    plt.plot(noise_levels, accuracies, 'o-', label='Accuracy', linewidth=2, color='blue')
+    plt.plot(noise_levels, f1_scores, 's-', label='F1 Score', linewidth=2, color='orange')
+
+    plt.title(f"Robustesse au bruit ({noise_mode}) - LDA ({dataset_name})")
+    plt.xlabel(xlabel)
+    plt.ylabel("Score sur le jeu de test (propre)")
+    plt.grid(True, linestyle='--', alpha=0.7)
+    plt.legend()
+    plt.ylim(0.1, 1.01) 
+
+    filename = f"LDA_Noise_{noise_mode}_{dataset_name.replace(' ', '_')}.png"
+    plt.savefig(f"graph/{filename}")
+    plt.show()
