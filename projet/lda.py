@@ -1,17 +1,17 @@
 import numpy as np
+
 class LDA:
-    
     """Implémentation probabiliste de l'Analyse Discriminante Linéaire (LDA)"""
 
-    def __init__(self):
+    def __init__(self, reg_param=1e-4):
         self.params = {}
         self.classes_ = None
         self.shared_cov = None
+        self.reg_param = reg_param
 
     def fit(self, X, y):
         self.classes_ = np.unique(y)
         n_samples, n_features = X.shape
-        reg_param = 1e-4
         
         pooled_cov = np.zeros((n_features, n_features))             # Initialisation
 
@@ -31,7 +31,7 @@ class LDA:
 
         
         pooled_cov /= (n_samples - len(self.classes_))              # Normalisation (Ajuste la covariance en fonction du nombre d'échantillons)
-        pooled_cov += reg_param * np.eye(n_features)                # Régularisation numérique (Ajoute λI pour assurer l'inversibilité)
+        pooled_cov += self.reg_param * np.eye(n_features)                # Régularisation numérique (Ajoute λI pour assurer l'inversibilité)
 
         self.shared_cov = pooled_cov
         
