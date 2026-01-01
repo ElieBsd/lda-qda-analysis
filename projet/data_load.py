@@ -7,15 +7,15 @@ from sklearn.model_selection import train_test_split
 
 CANCER_DATA_PATH = Path("./breast_cancer_wisconsin_diagnostic.csv")
 
-FEATURE_NAMES = [
+CANCER_FEATURE_NAMES = [
     'radius', 'texture', 'perimeter', 'area', 'smoothness',
     'compactness', 'concavity', 'concave_points', 'symmetry', 'fractal_dim'
 ]
 
 CANCER_COLS = ['ID', 'Diagnosis']
-CANCER_COLS += [f"{n}_mean" for n in FEATURE_NAMES]
-CANCER_COLS += [f"{n}_se" for n in FEATURE_NAMES]
-CANCER_COLS += [f"{n}_worst" for n in FEATURE_NAMES]
+CANCER_COLS += [f"{n}_mean" for n in CANCER_FEATURE_NAMES]
+CANCER_COLS += [f"{n}_se" for n in CANCER_FEATURE_NAMES]
+CANCER_COLS += [f"{n}_worst" for n in CANCER_FEATURE_NAMES]
 
 
 
@@ -35,26 +35,27 @@ def load_cancer_data(path: Path = CANCER_DATA_PATH):
     Charge le dataset du cancer du sein et prépare X et y
     """
     data = pd.read_csv(
-    path,
-    header=0,
-    names=CANCER_COLS,  
-    sep=",",
-    quotechar=" ",   # Dit à pandas que les " " entourent les données
-    skipinitialspace=True, engine="python")
+        path,
+        header=0,
+        names=CANCER_COLS,  
+        sep=",",
+        quotechar=" ",   # Dit à pandas que les " " entourent les données
+        skipinitialspace=True, engine="python"
+    )
 
-#Enlever un guillmet qui traine au debut 
+    #Enlever un guillmet qui traine au debut 
     data['ID'] = (
-    data['ID']
-    .str.replace('"', '', regex=False)
-    .astype(int)
-)
+        data['ID']
+        .str.replace('"', '', regex=False)
+        .astype(int)
+    )
 
-#Enlever un guillmet qui traine à la fin 
+    #Enlever un guillmet qui traine à la fin 
     data['fractal_dim_worst'] = (
-    data['fractal_dim_worst']
-    .str.replace('"', '', regex=False)
-    .astype(float)
-)
+        data['fractal_dim_worst']
+        .str.replace('"', '', regex=False)
+        .astype(float)
+    )
 
     # Encodage du label : M = 1, B = 0
     data['Diagnosis_Num'] = data['Diagnosis'].map({'M': 1, 'B': 0})
@@ -73,29 +74,29 @@ def load_telescope_data(path: Path = TELESCOPE_DATA_PATH):
     Charge le dataset MAGIC Gamma Telescope
     """
     data = pd.read_csv(
-    path, 
-    names=TELESCOPE_COLS, 
-    header=0,  
-    sep=",",
-    quotechar=' ',   # Dit à pandas que les " " entourent les données
-    skipinitialspace=True, engine="python"
-)
+        path, 
+        names=TELESCOPE_COLS, 
+        header=0,  
+        sep=",",
+        quotechar=' ',   # Dit à pandas que les " " entourent les données
+        skipinitialspace=True, engine="python"
+    )
 
-#Enlever un guillmet qui traine au debut 
+    #Enlever un guillmet qui traine au debut 
     data['fLength'] = (
-    data['fLength']
-    .str.replace('"', '', regex=False)
-    .astype(float)
-)
+        data['fLength']
+        .str.replace('"', '', regex=False)
+        .astype(float)
+    )
 
-#Enlever un guillmet qui traine à la fin 
+    #Enlever un guillmet qui traine à la fin 
     data['class'] = (
-    data['class']
-    .str.replace('"', '', regex=False)
-    .astype(str)
-)
-
-#Encodage du label
+        data['class']
+        .str.replace('"', '', regex=False)
+        .astype(str)
+    )
+    
+    #Encodage du label
     data['class'] = data['class'].map({'g': 1, 'h': 0})
 
     # Séparation features / labels
@@ -135,5 +136,3 @@ def descriptive_stats(X):
     Retourne les statistiques descriptives du dataset
     """
     return X.describe()
-
-
