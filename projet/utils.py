@@ -339,3 +339,38 @@ def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, datas
     filename = f"LDA_Noise_{noise_mode}_{dataset_name.replace(' ', '_')}.png"
     plt.savefig(f"graph/{filename}")
     plt.show()
+
+
+def calculate_log_likelihood(model, X, y):
+    """
+    Calcule la log-vraisemblance moyenne d'un modèle sur les données (X, y)
+    Une valeur plus élevée (moins négative) indique un meilleur ajustement
+    
+    Args:
+        model : LDA ou QDA (doit contenir: model#calculate_score & model#classes_)
+        X : Données
+        y : Labels
+    
+    Returns:
+        float: Log-vraisemblance moyenne
+    """
+    log_likelihoods = []
+    
+    for x, true_class in zip(X, y):
+        # Calculer les scores discriminants pour toutes les classes
+        scores = np.array([model.calculate_score(x, c) for c in model.classes_])
+        
+        # Normaliser les scores pour obtenir des probabilités (softmax)
+        # P(y = k | x) = exp(delta_k(x)) / sum_j exp(delta_j(x))
+        max_score = np.max(scores)
+        exp_scores = np.exp(scores - max_score)
+        probas = exp_scores / np.sum(exp_scores)
+        
+        # Trouver l'index de la vraie classe
+        class_idx = np.where(model.classes_ == true_class)[0][0]
+        
+        # Log-probabilité de la vraie classe
+        log_prob = np.log(probas[class_idx] + 1e-10) # Pour éviter log(0)
+        log_likelihoods.append(log_prob)
+    
+    return np.mean(log_likelihoods)
