@@ -440,21 +440,144 @@ Ce pseudo-code met en évidence la nature quadratique du modèle. Contrairement 
 
 
 % --- 2.5 ---
+\newpage
 \subsection{Stratégie de validation}
 \label{sec:valid}
 
 \subsubsection{Découpage des données et jeux d'évaluation}
 \label{sec:valid:splits}
 
-% TODO : Expliquer le split (ex: 80% Train, 20% Test) et la validation croisée
-Pour évaluer la capacité de généralisation, nous avons...
+Pour évaluer rigoureusement la capacité de généralisation des modèles, nous distinguons trois rôles
+complémentaires : l'ensemble d'entraînement (\textit{train}), utilisé pour estimer les paramètres du modèle
+(moyennes, covariances et \textit{priors}), l'ensemble de validation (\textit{val}) et l'ensemble de test (\textit{test}), 
+réservé à l'évaluation finale.
 
+Concrètement, pour chaque jeu de données, nous effectuons un découpage initial stratifié
+en $80\%$ pour l'entraînement et $20\%$ pour le test, afin de conserver des proportions de classes comparables
+dans les deux sous-ensembles. Le paramètre \texttt{random\_state=10} est fixé afin d'assurer la reproductibilité
+des résultats (\textit{i.e. la seed}).
 
 \subsubsection{Validation croisée K-fold stratifiée}
 \label{sec:valid:cv}
 
+En complément du découpage initial, nous utilisons une validation croisée stratifiée à $K=5$ plis
+(\textit{Stratified 5-Fold Cross-Validation}) sur l'ensemble d'entraînement. Le but est d'obtenir une estimation
+plus robuste des performances et de leur variabilité, en réduisant la dépendance à un unique découpage
+\textit{train/test}.
+
+Le protocole est le suivant : l'ensemble d'entraînement est partitionné en $K$ sous-ensembles disjoints
+(\textit{folds}) de taille approximativement égale, en conservant la proportion des classes dans chaque pli.
+À chaque itération $i \in \{1,\dots,K\}$, un modèle est entraîné sur $K-1$ plis et évalué sur le pli restant, utilisé
+comme validation. Les métriques de performance (comme l'Accuracy ou le F1-score) sont calculées pour chacun des $K$ plis, puis moyennées afin d'obtenir une estimation globale des performances du modèle. 
+L'écart-type associé permet d'évaluer la variabilité des résultats entre les différents plis et constitue ainsi un indicateur de la stabilité du modèle.
+
 \subsubsection{Analyse de la capacité de généralisation et de la stabilité (Log-Vraisemblance)}
 \label{sec:valid:generalisation}
+
+La log-vraisemblance (\textit{Log-Likelihood}) est une métrique particulièrement adaptée à l'évaluation de modèles probabilistes tels que la LDA et la QDA. 
+Pour un échantillon $(x_i, y_i)$, elle correspond à :
+
+\begin{equation}
+\log \mathcal{L} = \frac{1}{N} \sum_{i=1}^{N} \log P(y_i \mid x_i)
+\end{equation}
+
+où $P(y_i \mid x_i)$ correspond à la probabilité estimée par le modèle pour la classe correcte $y_i$ étant donnée l'observation $x_i$. 
+Une log-vraisemblance proche de zéro indique que le modèle est généralement confiant et correct dans ses prédictions, 
+tandis qu'une valeur plus négative traduit une plus grande incertitude ou des erreurs de classification.
+
+Contrairement aux métriques de classification classiques telles que l'accuracy, la précision ou le rappel, 
+la log-vraisemblance exploite directement les probabilités produites par le modèle. 
+Elle permet ainsi d'évaluer non seulement si la prédiction est correcte, mais aussi avec quel niveau de confiance elle est réalisée. 
+De plus, cette métrique est cohérente avec le principe d'estimation des paramètres par maximum de vraisemblance, 
+utilisé lors de l'apprentissage des modèles LDA et QDA.
+
+\paragraph{Résultats de la validation croisée.}
+Nous avons évalué les modèles LDA et QDA sur les deux jeux de données en utilisant une validation croisée à 5 plis. 
+Les résultats de log-vraisemblance moyenne sont présentés dans les Tableaux \ref{tab:loglik_cancer} et \ref{tab:loglik_telescope}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Train} & \textbf{Validation} \\
+\midrule
+LDA & $-0.1838 \pm 0.0368$ & $-0.2714 \pm 0.1012$ \\
+QDA & $-0.1903 \pm 0.0356$ & $-0.3787 \pm 0.1389$ \\
+\bottomrule
+\end{tabular}
+\caption{Log-Vraisemblance moyenne sur 5 plis - Breast Cancer.}
+\label{tab:loglik_cancer}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Log-Vrais. Train} & \textbf{Log-Vrais. Validation} \\
+\midrule
+LDA & $-0.8315 \pm 0.0052$ & $-0.8432 \pm 0.0185$ \\
+QDA & $-0.8471 \pm 0.0061$ & $-0.8504 \pm 0.0217$ \\
+\bottomrule
+\end{tabular}
+\caption{Log-Vraisemblance moyenne sur 5 plis - Magic GAMMA Telescope.}
+\label{tab:loglik_telescope}
+\end{table}
+
+\paragraph{Interprétation des résultats.}
+Pour le jeu de données \textbf{Breast Cancer}, on observe que la LDA obtient une meilleure log-vraisemblance en validation ($-0.27$) comparée à la QDA ($-0.38$). 
+Cela peut sembler contre-intuitif puisque la QDA a montré de meilleures performances en termes d'accuracy et de F1-score. 
+Cette différence s'explique par le fait que la QDA, bien qu'elle classifie correctement plus d'exemples, produit des probabilités moins calibrées (moins confiantes) pour certaines prédictions.
+L'écart-type plus élevé pour la QDA ($\pm 0.14$ contre $\pm 0.10$ pour la LDA) indique également une plus grande variabilité entre les plis, suggérant que le modèle est plus sensible à la composition de l'ensemble d'apprentissage.
+
+Pour le jeu de données \textbf{MAGIC Telescope}, les deux modèles affichent des performances très similaires en termes de log-vraisemblance, avec des valeurs autour de $-0.84$. 
+La faible différence entre les scores d'entraînement et de validation (écart de $\sim 0.01$ pour les deux modèles) confirme qu'il n'y a pas de sur-apprentissage. 
+Les écarts-types très faibles ($\pm 0.02$) témoignent d'une grande stabilité des modèles sur ce jeu de données. 
+Ces observations sont cohérentes avec les résultats d'accuracy quasi-identiques entre LDA et QDA.
+
+\paragraph{Analyse de la stabilité.}
+L'évolution de la log-vraisemblance à travers les plis est illustrée par les Figures \ref{fig:loglik_cancer} et \ref{fig:loglik_telescope}. 
+Ces graphiques permettent de visualiser la variabilité du modèle et de détecter d'éventuelles instabilités.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/LogLikelihood/CV_LDA_Breast_Cancer.png}
+        \caption{LDA}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/LogLikelihood/CV_QDA_Breast_Cancer.png}
+        \caption{QDA}
+    \end{subfigure}
+    \caption{Évolution de la log-vraisemblance à travers les 5 plis - Breast Cancer.}
+    \label{fig:loglik_cancer}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/LogLikelihood/CV_LDA_MAGIC_Telescope.png}
+        \caption{LDA}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/LogLikelihood/CV_QDA_MAGIC_Telescope.png}
+        \caption{QDA}
+    \end{subfigure}
+    \caption{Évolution de la log-vraisemblance à travers les 5 plis - MAGIC Telescope.}
+    \label{fig:loglik_telescope}
+\end{figure}
+
+Pour le jeu de données \textbf{Breast Cancer}, on constate une variabilité plus importante entre les plis, 
+particulièrement pour la QDA où le Fold 5 présente une log-vraisemblance nettement plus faible ($-0.61$) que les autres plis. 
+Cela suggère que certains sous-ensembles de données sont plus difficiles à modéliser, probablement à cause de la présence de cas atypiques ou d'un déséquilibre local des classes.
+
+En revanche, pour le jeu de données \textbf{MAGIC Telescope}, les courbes sont très stables et les valeurs d'entraînement et de validation restent proches les unes des autres à travers tous les plis. 
+Cette stabilité confirme que les modèles généralisent bien sur ce jeu de données et ne souffrent pas de sur-apprentissage.
 
 \newpage
 % --- SECTION 3 : RÉSULTATS ---
