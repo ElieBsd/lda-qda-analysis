@@ -406,10 +406,11 @@ def run_cross_validation_log_likelihood(model_class, X, y, n_splits=5, random_st
         X_sub_train, X_sub_val = X[train_idx], X[val_idx]
         y_sub_train, y_sub_val = y[train_idx], y[val_idx]
         
+        # ---- REVOIR et PRÉCISER DANS RAPPORT SI UTILISÉ
         # Standardisation par fold (sans leakage)
-        scaler = StandardScaler()
-        X_sub_train = scaler.fit_transform(X_sub_train)
-        X_sub_val = scaler.transform(X_sub_val)
+        # scaler = StandardScaler()
+        # X_sub_train = scaler.fit_transform(X_sub_train)
+        # X_sub_val = scaler.transform(X_sub_val)
         
         # Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
         model = model_class()
@@ -480,10 +481,10 @@ def plot_loglikelihood(results, model_class, dataset_name):
     plt.axhline(0, linewidth=1)
     plt.tight_layout()
 
-    output_dir = Path("graph/LogLikehood")
+    output_dir = Path("graph/LogLikelihood")
     output_dir.mkdir(exist_ok=True)
 
-    filename = f"{model_class.NAME}_{dataset_name.replace(' ', '_')}.png"
+    filename = f"CV_{model_class.NAME}_{dataset_name.replace(' ', '_')}.png"
     plt.savefig(output_dir / filename)
 
     plt.show()
