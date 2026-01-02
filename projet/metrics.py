@@ -4,7 +4,7 @@ class Metrics:
     def __init__(self, y_true, y_pred):
         """
         y_true : tableau des vraies valeurs (0 ou 1)
-        y_pred : tableua des prédictions (0 ou 1)
+        y_pred : tableau des prédictions (0 ou 1)
         """
         self.y_true = np.array(y_true)
         self.y_pred = np.array(y_pred)
