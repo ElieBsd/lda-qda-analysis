@@ -102,7 +102,7 @@ def plot_decision_boundary(model_class, X, y, feature_names, title="Frontière d
     plt.show()
     
 
-def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, name="Model"):
+def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_name="Model"):
     """
     Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné.
     
@@ -118,25 +118,25 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, name="M
     Returns:
         dict: Dictionnaire contenant les moyennes et écarts-types
     """
-    print(f"\n--- DÉBUT CROSS-VALIDATION : {name} ({n_splits}-Fold) ---")
+    print(f"\n=== DÉBUT CROSS-VALIDATION : {model_name} ({n_splits}-Fold) ===")
     
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     accuracies = []
     f1_scores = []
     
-    for fold_idx, (train_ix, val_ix) in enumerate(cv.split(X, y)):
-        #Création sous-ensembles
-        X_sub_train, X_sub_val = X[train_ix], X[val_ix]
-        y_sub_train, y_sub_val = y[train_ix], y[val_ix]
+    for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X, y)):
+        # Création sous-ensembles
+        X_sub_train, X_sub_val = X[train_idx], X[val_idx]
+        y_sub_train, y_sub_val = y[train_idx], y[val_idx]
         
-        #Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
+        # Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
         model = model_class() 
         model.fit(X_sub_train, y_sub_train)
         
-        #Prédiction
+        # Prédiction
         preds = model.predict(X_sub_val)
         
-        #Calcul des métriques
+        # Calcul des métriques
         m = Metrics(y_sub_val, preds)
         acc = m.accuracy()
         f1 = m.F1_score()
@@ -150,7 +150,7 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, name="M
     std_acc = np.std(accuracies)
     mean_f1 = np.mean(f1_scores)
     
-    print(f"--- RÉSULTATS MOYENS ({name}) ---")
+    print(f"--- RÉSULTATS MOYENS ({model_name}) ---")
     print(f"Accuracy : {mean_acc:.2%} (+/- {std_acc:.2%})")
     print(f"F1 Score : {mean_f1:.2%}")
     
@@ -340,7 +340,6 @@ def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, datas
     plt.savefig(f"graph/{filename}")
     plt.show()
 
-
 def calculate_log_likelihood(model, X, y):
     """
     Calcule la log-vraisemblance moyenne d'un modèle sur les données (X, y)
@@ -352,7 +351,7 @@ def calculate_log_likelihood(model, X, y):
         y : Labels
     
     Returns:
-        float: Log-vraisemblance moyenne
+        log-likelihood: Log-vraisemblance moyenne (float)
     """
     log_likelihoods = []
     
@@ -374,3 +373,117 @@ def calculate_log_likelihood(model, X, y):
         log_likelihoods.append(log_prob)
     
     return np.mean(log_likelihoods)
+
+def run_cross_validation_log_likelihood(model_class, X, y, n_splits=5, random_state=10, model_name="Model"):
+    """
+    Effectue une validation croisée stratifiée (K-Fold) pour un modèle donné
+    et calcule la log-vraisemblance sur chaque pli 
+    pour évaluer la capacité de généralisation et la stabilité (question 7).
+
+    Args:
+        model_class: La CLASSE du modèle (ex: QDA, pas une instance qda = QDA())
+                     Le modèle doit avoir les méthodes .fit() et .predict()
+        X: Données (numpy array)
+        y: Labels (numpy array)
+        n_splits: Nombre de plis (Folds)
+        random_state: Seed pour la reproductibilité
+        name: Nom pour l'affichage (ex: "QDA Cancer")
+        
+    Returns:
+        dict: Dictionnaire contenant les moyennes et écarts-types
+    """
+    print(f"\n=== DÉBUT CROSS-VALIDATION Log-Vraisemblance : {model_name} ({n_splits}-Fold) ===")
+    
+    # Initialisation du StratifiedKFold
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+    
+    log_likelihoods_train = []
+    log_likelihoods_val = []
+    fold_number = 1
+    
+    for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X, y)):
+        # Création sous-ensembles
+        X_sub_train, X_sub_val = X[train_idx], X[val_idx]
+        y_sub_train, y_sub_val = y[train_idx], y[val_idx]
+        
+        # Standardisation par fold (sans leakage)
+        scaler = StandardScaler()
+        X_sub_train = scaler.fit_transform(X_sub_train)
+        X_sub_val = scaler.transform(X_sub_val)
+        
+        # Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
+        model = model_class()
+        model.fit(X_sub_train, y_sub_train)
+        
+        # Calcul de la log-vraisemblance
+        ll_train = calculate_log_likelihood(model, X_sub_train, y_sub_train)
+        ll_val = calculate_log_likelihood(model, X_sub_val, y_sub_val)
+        
+        log_likelihoods_train.append(ll_train)
+        log_likelihoods_val.append(ll_val)
+        
+        print(f"Fold {fold_idx + 1} : Log-Vraisemblance Train: {ll_train:.6f} | Log-Vraisemblance Validation: {ll_val:.6f}")
+        fold_number += 1
+    
+    # Calcul des statistiques
+    mean_ll_train = np.mean(log_likelihoods_train)
+    std_ll_train = np.std(log_likelihoods_train)
+    mean_ll_val = np.mean(log_likelihoods_val)
+    std_ll_val = np.std(log_likelihoods_val)
+    
+    print(f"--- RÉSULTATS MOYENS ({model_name}) ---")
+    print(f"Log-Vraisemblance Train : {mean_ll_train:.6f} (+/- {std_ll_train:.6f})")
+    print(f"Log-Vraisemblance Val. : {mean_ll_val:.6f} (+/- {std_ll_val:.6f})")
+    
+    return {
+        "log_likelihoods_train": log_likelihoods_train,
+        "log_likelihoods_val": log_likelihoods_val,
+        "mean_ll_train": mean_ll_train,
+        "std_ll_train": std_ll_train,
+        "mean_ll_val": mean_ll_val,
+        "std_ll_val": std_ll_val
+    }
+
+
+def plot_loglikelihood(results, model_class, dataset_name):
+    """
+    Affiche la log-vraisemblance moyenne ± std en TRAIN et VALIDATION
+    pour un modèle donné sur un dataset donné.
+
+    Args:
+        results: dict
+        model_class: classe du modèle (ex: LDA ou QDA, avec attribut NAME)
+        dataset_name: str
+    """
+    labels = ["Train", "Validation"]
+
+    means = [
+        results["mean_ll_train"],
+        results["mean_ll_val"]
+    ]
+
+    stds = [
+        results["std_ll_train"],
+        results["std_ll_val"]
+    ]
+
+    colors = ["tab:blue", "tab:orange"]
+
+    x = np.arange(len(labels))
+
+    plt.figure(figsize=(6, 4))
+    plt.bar(x, means, yerr=stds, capsize=6, color=colors)
+
+    plt.xticks(x, labels)
+    plt.ylabel("Log-vraisemblance")
+    plt.title(f"Log-vraisemblance - {model_class.NAME} ({dataset_name})")
+    plt.axhline(0, linewidth=1)
+    plt.tight_layout()
+
+    output_dir = Path("graph/LogLikehood")
+    output_dir.mkdir(exist_ok=True)
+
+    filename = f"{model_class.NAME}_{dataset_name.replace(' ', '_')}.png"
+    plt.savefig(output_dir / filename)
+
+    plt.show()

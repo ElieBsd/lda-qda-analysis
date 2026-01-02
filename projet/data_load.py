@@ -5,6 +5,7 @@ from sklearn.model_selection import train_test_split
 
 # CONSTANTES
 
+CANCER_DATA_NAME = "Breast Cancer"
 CANCER_DATA_PATH = Path("./breast_cancer_wisconsin_diagnostic.csv")
 
 CANCER_FEATURE_NAMES = [
@@ -18,7 +19,7 @@ CANCER_COLS += [f"{n}_se" for n in CANCER_FEATURE_NAMES]
 CANCER_COLS += [f"{n}_worst" for n in CANCER_FEATURE_NAMES]
 
 
-
+TELESCOPE_DATA_NAME = "MAGIC Telescope"
 TELESCOPE_DATA_PATH = Path("./MAGIC_Gamma_Telescope.csv")
 
 TELESCOPE_COLS = [
