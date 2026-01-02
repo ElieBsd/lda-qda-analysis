@@ -6,3 +6,11 @@
 - Daniel Dosh
 - Antoine Maendly
 - Agon Kolgeci
+
+## Notebook d'Analyse
+
+**Analyses et résultats :** [projet/notebook_analysis.ipynb](./projet/notebook_analysis.ipynb)
+
+## Rapport
+
+**Document formel :** [rapport/rapport.pdf](./rapport/rapport.pdf)
