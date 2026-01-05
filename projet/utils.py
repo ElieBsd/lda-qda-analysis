@@ -11,6 +11,8 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from pathlib import Path
 
+
+
 def plot_correlation_heatmap(X, title, figsize=(12, 10)):
     """
     Génère, affiche et sauvegarde une heatmap de corrélation pour un DataFrame donné.
@@ -36,7 +38,7 @@ def plot_correlation_heatmap(X, title, figsize=(12, 10)):
     plt.tight_layout()
     
     filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
-    plt.savefig(f"graph/{filename}.png", dpi=300, bbox_inches='tight')
+    plt.savefig(f"graph/Data_Correlation/{filename}.png", dpi=300, bbox_inches='tight')
     plt.show()
     plt.close()
 
@@ -67,7 +69,8 @@ def standardize_data(X_train, X_test, y_train, y_test):
     )
 
 
-def plot_decision_boundary(model_class, X, y, feature_names, title="Frontière de Décision QDA"):
+
+def plot_decision_boundary(model_class, X, y, feature_names, title):
     #On garde que les 2 premières colonnes pour la visualisation
     X_vis = X[:, :2] # X doit être standardiser
     
@@ -96,11 +99,13 @@ def plot_decision_boundary(model_class, X, y, feature_names, title="Frontière d
     plt.xlabel(f"{feature_names[0]} (Standardisée)")
     plt.ylabel(f"{feature_names[1]} (Standardisée)")
     
+    model_name = model_class.__name__
     filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
-    plt.savefig(f"graph/{filename}")
+    plt.savefig(f"graph/{model_name}/{filename}")
     
     plt.show()
     
+
 
 def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_name="Model"):
     """
@@ -160,9 +165,10 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_n
         "mean_f1": mean_f1
     }
 
-# 5) Pour l’Analyse Discriminante Lin´eaire, donnez l’´evolution de ces m´etriques sur votre jeu de test initial en fonction:
-    # a)  du volume de donn´ees utilis´ees pour l’apprentissage (diff´erents pourcentages du train set).
 
+
+# 5) Pour l’Analyse Discriminante Linéaire, donnez l’évolution de ces métriques sur votre jeu de test initial en fonction:
+    # a)  du volume de données utilis´ees pour l’apprentissage (différents pourcentages du train set).
 def plot_learning_curve(model_class, X_train, y_train, X_test, y_test, dataset_name):
     """
     Étudie l'évolution des performances de la LDA sur un jeu de test fixe
@@ -235,11 +241,12 @@ def plot_learning_curve(model_class, X_train, y_train, X_test, y_test, dataset_n
 
     # Sauvegarde
     filename = f"LDA_Learning_Curve_{dataset_name.replace(' ', '_')}.png"
-    plt.savefig(f"graph/{filename}")
+    plt.savefig(f"graph/Sensitivity_Robustness/{filename}")
     plt.show()
 
-    # b & c)  des pourcentages diff´erents de bruit dans les donnees d’apprentissage et particulièrement dans les variables indépendantes(b), dans les variable dépendantes(c).
 
+    
+# b & c)  des pourcentages différents de bruit dans les donnees d’apprentissage et particulièrement dans les variables indépendantes(b), dans les variable dépendantes(c).
 def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, dataset_name, noise_mode='features'):
     """
     Étudie la robustesse de la LDA face au bruit introduit UNIQUEMENT
@@ -337,8 +344,10 @@ def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, datas
     plt.ylim(0.1, 1.01) 
 
     filename = f"LDA_Noise_{noise_mode}_{dataset_name.replace(' ', '_')}.png"
-    plt.savefig(f"graph/{filename}")
+    plt.savefig(f"graph/Sensitivity_Robustness/{filename}")
     plt.show()
+
+
 
 def calculate_log_likelihood(model, X, y):
     """
@@ -373,6 +382,8 @@ def calculate_log_likelihood(model, X, y):
         log_likelihoods.append(log_prob)
     
     return np.mean(log_likelihoods)
+
+
 
 def run_cross_validation_log_likelihood(model_class, X, y, n_splits=5, random_state=10, model_name="Model"):
     """
@@ -444,6 +455,7 @@ def run_cross_validation_log_likelihood(model_class, X, y, n_splits=5, random_st
         "mean_ll_val": mean_ll_val,
         "std_ll_val": std_ll_val
     }
+
 
 
 def plot_loglikelihood(results, model_class, dataset_name):

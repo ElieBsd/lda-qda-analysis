@@ -4,9 +4,9 @@ from sklearn.model_selection import train_test_split
 
 
 # CONSTANTES
-
+# Breast Cancer
 CANCER_DATA_NAME = "Breast Cancer"
-CANCER_DATA_PATH = Path("./breast_cancer_wisconsin_diagnostic.csv")
+CANCER_DATA_PATH = Path("../dataset/breast_cancer_wisconsin_diagnostic/breast_cancer_wisconsin_diagnostic.csv")
 
 CANCER_FEATURE_NAMES = [
     'radius', 'texture', 'perimeter', 'area', 'smoothness',
@@ -18,9 +18,9 @@ CANCER_COLS += [f"{n}_mean" for n in CANCER_FEATURE_NAMES]
 CANCER_COLS += [f"{n}_se" for n in CANCER_FEATURE_NAMES]
 CANCER_COLS += [f"{n}_worst" for n in CANCER_FEATURE_NAMES]
 
-
+# Magic Telescope
 TELESCOPE_DATA_NAME = "MAGIC Telescope"
-TELESCOPE_DATA_PATH = Path("./MAGIC_Gamma_Telescope.csv")
+TELESCOPE_DATA_PATH = Path("../dataset/MAGIC_Gamma_Telescope/MAGIC_Gamma_Telescope.csv")
 
 TELESCOPE_COLS = [
     'fLength', 'fWidth', 'fSize', 'fConc', 'fConc1',
@@ -30,7 +30,6 @@ TELESCOPE_COLS = [
 
 
 # LOAD DATA CANCER
-
 def load_cancer_data(path: Path = CANCER_DATA_PATH):
     """
     Charge le dataset du cancer du sein et prépare X et y
@@ -69,7 +68,6 @@ def load_cancer_data(path: Path = CANCER_DATA_PATH):
 
 
 # LOAD DATA TELESCOPE
-
 def load_telescope_data(path: Path = TELESCOPE_DATA_PATH):
     """
     Charge le dataset MAGIC Gamma Telescope
@@ -110,7 +108,6 @@ def load_telescope_data(path: Path = TELESCOPE_DATA_PATH):
 
 
 # SPLIT TRAIN / TEST
-
 def split_data(X, y, test_size=0.2, random_state=10):
     """
     Split les données en train et test
@@ -124,7 +121,6 @@ def split_data(X, y, test_size=0.2, random_state=10):
 
 
 # ANALYSE DESCRIPTIVE
-
 def label_distribution(y):
     """
     Retourne la distribution des labels en pourcentage
