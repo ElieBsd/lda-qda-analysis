@@ -3,6 +3,7 @@
 % --- PACKAGES ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage[numbers]{natbib}
 \usepackage[french]{babel}
 \usepackage{amsmath, amssymb, amsthm, bm} 
 \usepackage{graphicx} 
@@ -13,7 +14,6 @@
 \usepackage{subcaption} 
 \usepackage{float}
 \usepackage{authblk} 
-\usepackage[numbers]{natbib}
 \usepackage[linesnumbered,ruled,vlined]{algorithm2e}
 \SetKwInput{KwParam}{Paramètres}
 
@@ -303,7 +303,7 @@ Pour permettre l'inversion, nous avons implémenté une régularisation sur la d
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{images/Matrice_de_Corrélation_Breast_Cancer.png.png}
+    \includegraphics[width=0.75\textwidth]{images/Correlation_Matrix/Matrice_de_Corrélation_Breast_Cancer.png.png}
     \caption{Matrice de corrélation du jeu de données \textit{Breast Cancer}. Les zones rouge vif indiquent une corrélation positive quasi-totale ($\rho \approx 1.0$), notamment entre le Rayon, le Périmètre et l'Aire.}
     \label{fig:heatmap_cancer}
 \end{figure}
@@ -616,7 +616,7 @@ k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
-\label{tab:results_cancer}
+\label{tab:results_telescope}
 \end{table}
 
 
@@ -661,13 +661,13 @@ La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de 
     % Ligne 1 : Breast Cancer
     \begin{subfigure}[b]{0.49\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{images/LDA_Frontière_Linéaire_Cancer.png}
+        \includegraphics[width=\textwidth]{images/LDA/LDA_Frontière_Linéaire_Cancer.png}
         \caption{LDA - Breast Cancer}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{images/QDA_Frontière_Quadratique_Cancer.png}
+        \includegraphics[width=\textwidth]{images/QDA/QDA_Frontière_Quadratique_Cancer.png}
         \caption{QDA - Breast Cancer}
     \end{subfigure}
     
@@ -676,13 +676,13 @@ La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de 
     % Ligne 2 : Telescope
     \begin{subfigure}[b]{0.49\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{images/LDA_Frontière_Linéaire_Telescope.png}
+        \includegraphics[width=\textwidth]{images/LDA/LDA_Frontière_Linéaire_Telescope.png}
         \caption{LDA - MAGIC Telescope}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{images/QDA_Frontière_Quadratique_Telescope.png}
+        \includegraphics[width=\textwidth]{images/QDA/QDA_Frontière_Quadratique_Telescope.png}
         \caption{QDA - MAGIC Telescope}
     \end{subfigure}
     
@@ -709,12 +709,12 @@ Nous avons étudié l'évolution des performances de la LDA sur un jeu de test f
 \begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.49\textwidth}
-        \includegraphics[width=\textwidth]{images/LDA_Learning_Curve_Breast_Cancer.png}
+        \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/LDA_Learning_Curve_Breast_Cancer.png}
         \caption{Breast Cancer}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
-        \includegraphics[width=\textwidth]{images/LDA_Learning_Curve_MAGIC_Telescope.png}
+        \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/LDA_Learning_Curve_MAGIC_Telescope.png}
         \caption{MAGIC Telescope}
     \end{subfigure}
     \caption{Courbes d'apprentissage LDA.}
@@ -741,12 +741,12 @@ où $\lambda$ contrôle l'intensité du bruit.
 \begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.49\textwidth}
-        \includegraphics[width=\textwidth]{images/LDA_Noise_features_Breast_Cancer.png}
+        \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/LDA_Noise_features_Breast_Cancer.png}
         \caption{Breast Cancer}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
-        \includegraphics[width=\textwidth]{images/LDA_Noise_features_MAGIC_Telescope.png}
+        \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/LDA_Noise_features_MAGIC_Telescope.png}
         \caption{MAGIC Telescope}
     \end{subfigure}
     \caption{Sensibilité au bruit sur les features.}
@@ -766,12 +766,12 @@ Nous avons également étudié l'impact d'un bruit sur la variable dépendante v
 \begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.49\textwidth}
-        \includegraphics[width=\textwidth]{images/LDA_Noise_labels_Breast_Cancer.png}
+        \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/LDA_Noise_labels_Breast_Cancer.png}
         \caption{Breast Cancer}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
-        \includegraphics[width=\textwidth]{images/LDA_Noise_labels_MAGIC_Telescope.png}
+        \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/LDA_Noise_labels_MAGIC_Telescope.png}
         \caption{MAGIC Telescope}
     \end{subfigure}
     \caption{Sensibilité au bruit sur les labels.}
