@@ -3,8 +3,6 @@ import numpy as np
 class QDA:
     """Implémentation probabiliste de l'Analyse Discriminante Quadratique (QDA)"""
     
-    NAME = "QDA"
-
     def __init__(self, reg_param=1e-4):
         self.params = {}
         self.classes_ = None

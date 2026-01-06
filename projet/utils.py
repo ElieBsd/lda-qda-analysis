@@ -489,14 +489,14 @@ def plot_loglikelihood(results, model_class, dataset_name):
 
     plt.xticks(x, labels)
     plt.ylabel("Log-vraisemblance")
-    plt.title(f"Log-vraisemblance - {model_class.NAME} ({dataset_name})")
+    plt.title(f"Log-vraisemblance - {model_class.__name__} ({dataset_name})")
     plt.axhline(0, linewidth=1)
     plt.tight_layout()
 
     output_dir = Path("graph/LogLikelihood")
     output_dir.mkdir(exist_ok=True)
 
-    filename = f"CV_{model_class.NAME}_{dataset_name.replace(' ', '_')}.png"
+    filename = f"CV_{model_class.__name__}_{dataset_name.replace(' ', '_')}.png"
     plt.savefig(output_dir / filename)
 
     plt.show()

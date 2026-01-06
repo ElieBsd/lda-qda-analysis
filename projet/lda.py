@@ -3,8 +3,6 @@ import numpy as np
 class LDA:
     """Implémentation probabiliste de l'Analyse Discriminante Linéaire (LDA)"""
 
-    NAME = "LDA"
-
     def __init__(self, reg_param=1e-4):
         self.params = {}
         self.classes_ = None
