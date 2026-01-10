@@ -53,7 +53,7 @@
 
 % --- RÉSUMÉ (ABSTRACT) ---
 \begin{abstract}
-Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin} et \textit{MAGIC Gamma Telescope}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Plus Proches Voisins (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles. Les résultats démontrent que [Insérer conclusion principale ici].
+Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin} et \textit{MAGIC Gamma Telescope}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Plus Proches Voisins (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles. Les résultats démontrent que TODO CONCLUSION NE PAS OUBLIER !!!!!!!!!!.
 %TODO insérer conclusion principale
 
 \textbf{Mots-clés :} Analyse Discriminante, Apprentissage Supervisé, LDA, QDA, k-NN, Classification.
@@ -84,7 +84,7 @@ Nous appliquons ces méthodes à deux problèmes distincts :
 
 
 % --- SECTION 2 : METHODES ET DATASETS ---
-\section{Methods and Datasets}
+\section{Méthodes et Données}
 
 
 
@@ -135,7 +135,7 @@ Les \textbf{statistiques descriptives} (moyenne, écart-type, quartiles, minimum
     \item \textbf{Asymétrie :} Les distributions ne sont pas parfaitement symétriques et présentent parfois des valeurs extrêmes.
 \end{itemize}
 
-Ces observations suggèrent qu'une \textbf{standardisation} des variables (par exemple via un \textit{StandardScaler}) sera nécessaire pour les modèles sensibles à l'échelle des données.
+Ces observations justifient l'application d'une \textbf{standardisation} des variables. Bien que théoriquement optionnelle pour l'analyse discriminante, cette étape s'avérera cruciale pour garantir la stabilité numérique de nos calculs matriciels et pour assurer une comparaison équitable avec le classifieur k-NN (voir Section \ref{sec:pretraitement}).
 
 \paragraph{Déséquilibre des classes}
 La distribution des étiquettes (\textit{labels}) dans l'ensemble d'entraînement montre que la classe bénigne ($0$) est majoritaire (environ $65\,\%$) tandis que la classe maligne ($1$) est minoritaire (environ $35\,\%$). Toutefois, le déséquilibre n'étant pas extrême, le recours à des techniques de rééchantillonnage n'a pas été jugé nécessaire.
@@ -263,78 +263,74 @@ Conformément aux directives, nous avons implémenté les algorithmes LDA et QDA
 
 % --- 2.4.1 ---
 \subsubsection{Librairies utilisées}
-L'implémentation repose sur les librairies suivantes :
+L'implémentation (au sens large) repose sur les librairies Python suivantes :
 \begin{itemize}
-    \item \textbf{NumPy} : Utilisée pour toutes les opérations d'algèbre linéaire (calcul de moyennes, produits matriciels, inversion de matrices, calcul de déterminants). C'est le coeur de notre implémentation manuelle.
+    \item \textbf{NumPy} : Utilisée pour toutes les opérations d'algèbre linéaire (calcul de moyennes, produits matriciels, inversion de matrices, calcul de déterminants).
     \item \textbf{Pandas} : Pour le chargement et la manipulation structurée des données CSV.
-    \item \textbf{Scikit-learn} : Utilisée exclusivement pour :
+    \item \textbf{Scikit-learn} : Utilisée pour trois fonctions distinctes :
     \begin{enumerate}
-        \item La division des données (\texttt{train\_test\_split}, \texttt{StratifiedKFold}).
-        \item Le prétraitement (standardisation avec \texttt{StandardScaler}).
+        \item \textbf{Gestion des données :} Division des jeux d'entraînement et de test (\texttt{train\_test\_split}) et gestion de la validation croisée (\texttt{StratifiedKFold}).
+        \item \textbf{Prétraitement :} Standardisation des variables (\texttt{StandardScaler}).
+        \item \textbf{Modèles de référence :} Fourniture des implémentations standards de k-NN (\texttt{KNeighborsClassifier}) et de la LDA (\texttt{LinearDiscriminantAnalysis}) afin de valider et comparer les performances de nos implémentations manuelles.
     \end{enumerate}
-    \item \textbf{MatPlotLib} : Utilisée pour la génération des graphiques
+    \item \textbf{MatPlotLib} et \textbf{Seaborn} : Utilisées pour la génération des graphiques, la visualisation des données (matrices de corrélation) et le tracé des frontières de décision.
+    \item \textbf{Pathlib} : Pour une gestion robuste et portable des chemins de fichiers.
 \end{itemize}
 
 
 
 % --- 2.4.2 ---
-\subsubsection{Prétraitement des Données et Stabilité Numérique}
+\subsubsection{Prétraitement des Données : Standardisation}
 \label{sec:pretraitement}
-\textbf{Stratégie de Prétraitement et Standardisation : }
-Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$). 
 
-Les algorithmes d'Analyse Discriminante (LDA et QDA) nécessitant l'inversion de matrices de covariance (respectivement $\Sigma$ et $\Sigma_k$), ces écarts d'échelle peuvent entraîner des instabilités numériques majeures (matrices mal conditionnées).
+\textbf{Nécessité de la Standardisation :}
+Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$).
 
-Nous avons donc appliqué une standardisation (centrage-réduction) : $z = \frac{x - \mu}{\sigma}$.
-Afin d'éviter toute fuite d'information (\textit{Data Leakage}), nous avons appliqué la stratégie stricte suivante :
+Bien que l'Analyse Discriminante (LDA et QDA) soit théoriquement invariante par transformation affine (les résultats de classification ne devraient pas changer avec l'échelle), nous avons choisi d'appliquer une standardisation systématique ($z = \frac{x - \mu}{\sigma}$) pour deux raisons pratiques majeures :
+
 \begin{enumerate}
-    \item Calcul des paramètres ($\mu_{train}, \sigma_{train}$) uniquement sur l'ensemble d'entraînement (\texttt{fit}).
+    \item \textbf{Stabilité Numérique :} L'implémentation manuelle nécessite l'inversion de matrices de covariance. Des écarts d'échelle importants peuvent rendre ces matrices mal conditionnées, entraînant des erreurs d'arrondi significatives ou des singularités lors de l'inversion.
+    \item \textbf{Cohérence avec k-NN :} Notre étude comparative inclut le classifieur k-NN. Cet algorithme, reposant sur le calcul de distances (euclidiennes), est extrêmement sensible aux échelles des variables. La standardisation assure donc un protocole expérimental équitable et cohérent pour l'ensemble des modèles testés.
+\end{enumerate}
+
+\textbf{Prévention des fuites d'information (\textit{Data Leakage}) :}
+Pour garantir la validité des résultats, nous avons appliqué la stratégie stricte suivante :
+\begin{enumerate}
+    \item Calcul des paramètres de mise à l'échelle ($\mu_{train}, \sigma_{train}$) uniquement sur l'ensemble d'entraînement (\texttt{fit}).
     \item Transformation de l'ensemble d'entraînement avec ces paramètres.
     \item Transformation de l'ensemble de test en utilisant les \textbf{mêmes} paramètres ($\mu_{train}, \sigma_{train}$) figés (\texttt{transform}).
 \end{enumerate}
 
 \vspace{0.5cm}
-\textbf{Régularisation Numérique : }
-Lors de l'entraînement sur le jeu de données \textit{Breast Cancer}, nous avons observé que certaines variables étaient colinéaires (ex: rayon et périmètre), rendant la matrice de covariance singulière (déterminant nul).
-Pour permettre l'inversion, nous avons implémenté une régularisation sur la diagonale de la matrice de covariance estimée $\hat{\Sigma}_k$ :
-\begin{equation}
-    \hat{\Sigma}_k^{reg} = \hat{\Sigma}_k + \epsilon I_p \quad (\text{avec } \epsilon = 10^{-4})
-\end{equation}
+\subsubsection{Gestion de la colinéarité et Stabilisation Numérique}
+
+L'analyse exploratoire des données, illustrée par la matrice de corrélation (Figure \ref{fig:heatmap_cancer}), met en évidence une \textbf{multicolinéarité sévère} au sein du jeu de données \textit{Breast Cancer}. On observe notamment des corrélations quasi-totales ($\rho \approx 1.0$) entre les variables géométriques telles que le rayon, le périmètre et l'aire.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{images/Correlation_Matrix/Matrice_de_Corrélation_Breast_Cancer.png.png}
-    \caption{Matrice de corrélation du jeu de données \textit{Breast Cancer}. Les zones rouge vif indiquent une corrélation positive quasi-totale ($\rho \approx 1.0$), notamment entre le Rayon, le Périmètre et l'Aire.}
+    \caption{Matrice de corrélation du jeu de données \textit{Breast Cancer}. Les zones rouge vif confirment la redondance d'information entre les descripteurs géométriques.}
     \label{fig:heatmap_cancer}
 \end{figure}
 
-\paragraph{Justification de la Régularisation :}
-Comme l'illustre la Figure \ref{fig:heatmap_cancer}, le jeu de données \textit{Breast Cancer} présente une \textbf{multicolinéarité parfaite} entre variables géométriques (Rayon/Périmètre/Aire), rendant les matrices de covariance singulières. Bien que ce phénomène soit moins critique pour le jeu de données \textit{Telescope}, l'inversion de matrices reste une opération sensible aux erreurs d'arrondi numérique.
+Bien que la matrice de covariance empirique $\hat{\Sigma}_k$ reste mathématiquement inversible (déterminant non nul), cette forte corrélation entraîne un \textbf{mauvais conditionnement} de la matrice, rendant le calcul de son inverse $\hat{\Sigma}_k^{-1}$ instable et sensible aux erreurs d'arrondi numérique.
 
-C'est pourquoi nous avons généralisé l'usage d'une \textbf{régularisation de Tikhonov} ($\hat{\Sigma}_{reg} = \hat{\Sigma} + \epsilon I$, avec $\epsilon=10^{-4}$) pour l'ensemble des modèles. Cela garantit l'inversibilité systématique et la stabilité numérique des classifieurs (LDA et QDA) sans dégrader les performances.
+Pour garantir la robustesse numérique du modèle sans introduire de biais excessif, nous avons appliqué une méthode de \textbf{chargement diagonal} (\textit{diagonal loading}) ou régularisation de Tikhonov. 
 
-Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de nos deux classes respectives \texttt{LDA} et \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape critique de régularisation.
+Cette approche constitue une alternative simplifiée à la \textit{Regularized Discriminant Analysis} (RDA) discutée par Hastie et al. \cite{hastie2009} (Section 4.3.1). Alors que la RDA procède par interpolation entre la matrice empirique et une matrice diagonale ($\hat{\Sigma}(\gamma) = \gamma \hat{\Sigma} + (1-\gamma)\sigma^2 I$), notre méthode se concentre uniquement sur la stabilisation de l'inversion en ajoutant un terme $\epsilon$ minimal à la diagonale :
+
+\begin{equation}
+    \hat{\Sigma}_k^{reg} = \hat{\Sigma}_k + \epsilon I_p \quad (\text{avec } \epsilon = 10^{-4})
+\end{equation}
+
+Cette opération est suffisante dans notre contexte : elle restaure le caractère défini positif de la matrice, garantissant son inversibilité systématique, tout en préservant la structure de covariance originale nécessaire à la discrimination.
+
+Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de nos deux classes respectives \texttt{LDA} et \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape de régularisation.
 % --- 2.4.3 ---
 \subsubsection{Implémentation LDA}
 \label{sec:pseudo_lda}
 
-L'Analyse Discriminante Linéaire a été implémentée intégralement \textit{from scratch} selon la formulation probabiliste présentée dans la Section 2.3.2. L'implémentation suit strictement les équations issues du Maximum de Vraisemblance, telles que décrites dans \cite{hastie2009}.
-
-\paragraph{Approche algorithmique.}
-Afin de clarifier la logique d'implémentation et de la comparer à la QDA (Algorithme~\ref{algo:qda}), nous présentons ci-dessous le pseudo-code de notre classe \texttt{LDA} (Algorithme~\ref{algo:lda}). La différence majeure réside dans l'hypothèse d'homoscédasticité, conduisant au calcul d'une unique matrice de covariance commune (\textit{pooled covariance}).
-
-\paragraph{Phase d'apprentissage (fit).}
-À partir des données d'entraînement $X \in \mathbb{R}^{N \times p}$ et des labels $y$, les étapes suivantes sont réalisées :
-\begin{itemize}
-    \item Identification des classes présentes dans $y$.
-    \item Estimation des probabilités a priori $\hat{\pi}_k$ pour chaque classe.
-    \item Calcul des moyennes empiriques $\hat{\mu}_k$.
-    \item Estimation des matrices de covariance intra-classe $\hat{\Sigma}_k$.
-    \item Construction de la matrice de covariance commune $\hat{\Sigma}_{pooled}$ comme moyenne pondérée des covariances intra-classes.
-    \item Application d'une régularisation diagonale $\epsilon I$ afin de garantir l'inversibilité et la stabilité numérique.
-\end{itemize}
-
-La matrice $\hat{\Sigma}_{pooled}$ est ensuite inversée une seule fois, ce qui constitue un avantage computationnel significatif par rapport à la QDA.
+L'algorithme ci-dessous présente la logique de notre classe \texttt{LDA}. Conformément à la formulation établie en Section \ref{sec:maths}, cette implémentation se distingue par le calcul d'une matrice de covariance commune (\textit{pooled covariance}), ne nécessitant qu'une seule inversion matricielle pour l'ensemble du modèle.
 
 \begin{algorithm}[H]
 \SetAlgoLined
@@ -368,7 +364,6 @@ $\hat{\Sigma} \leftarrow \hat{\Sigma} + \epsilon I$\;
 $Inv\Sigma \leftarrow \hat{\Sigma}^{-1}$ \tcp*[r]{Une seule inversion globale}
 \For{chaque classe $k$ dans $K$}{
     Recupérer $\hat{\pi}_k, \hat{\mu}_k$\;
-    
     \tcp{Calcul du score discriminant linéaire $\delta_k(x)$}
     $Terme1 \leftarrow x^T \cdot Inv\Sigma \cdot \hat{\mu}_k$\;
     $Terme2 \leftarrow -\frac{1}{2} \cdot \hat{\mu}_k^T \cdot Inv\Sigma \cdot \hat{\mu}_k$\;
@@ -380,19 +375,14 @@ $Inv\Sigma \leftarrow \hat{\Sigma}^{-1}$ \tcp*[r]{Une seule inversion globale}
 \label{algo:lda}
 \end{algorithm}
 
-\paragraph{Phase de prédiction (predict).}
-Pour une nouvelle observation $x$, le score discriminant linéaire est calculé pour chaque classe $k$ selon :
-\[
-\delta_k(x) = x^T \hat{\Sigma}^{-1} \hat{\mu}_k 
-- \frac{1}{2} \hat{\mu}_k^T \hat{\Sigma}^{-1} \hat{\mu}_k 
-+ \ln(\hat{\pi}_k)
-\]
-La classe prédite correspond à celle maximisant ce score. Cette formulation conduit à des frontières de décision linéaires dans l'espace des variables.
-
-L'implémentation finale est encapsulée dans une classe \texttt{LDA} disposant des méthodes \texttt{fit()} et \texttt{predict()}, permettant une intégration homogène avec les procédures de validation croisée et d'évaluation des performances.
+L'implémentation est structurée autour des méthodes standards \texttt{fit()} et \texttt{predict()}, facilitant l'intégration avec les outils de validation croisée.
+\newpage
 % --- 2.4.4 ---
-\subsubsection{Implémentation QDA (Pseudo-code)}
+\subsubsection{Implémentation QDA}
 \label{sec:pseudo_qda}
+
+De manière analogue, l'Algorithme \ref{algo:qda} détaille l'implémentation de la QDA. Ici, la contrainte d'homoscédasticité est levée : chaque classe conserve sa propre matrice de covariance et son propre terme quadratique.
+
 \begin{algorithm}[H]
 \SetAlgoLined
 \KwData{Matrice d'entraînement $X$, Labels $y$, Nouvelle donnée $x$ à prédire}
@@ -429,7 +419,7 @@ Classes uniques $K \leftarrow \text{unique}(y)$\;
 \label{algo:qda}
 \end{algorithm}
 
-Ce pseudo-code met en évidence la nature quadratique du modèle. Contrairement à la LDA qui partage une unique matrice de covariance (annulant le terme quadratique), la QDA conserve une matrice $\Sigma_k$ spécifique pour chaque classe (calculée durant la phase \texttt{fit}). Par conséquent, lors de la prédiction, il est nécessaire de calculer une distance de Mahalanobis complète et spécifique à chaque classe, ce qui permet de tracer des frontières de décision courbes.
+Ce pseudo-code met bien en évidence la différence de coût computationnel : contrairement à la LDA, la QDA nécessite le stockage et l'inversion de $K$ matrices de covariance distinctes. Lors de la prédiction, cela implique le calcul d'une distance de Mahalanobis spécifique à chaque classe, permettant de tracer des frontières de décision courbes (quadratiques).
 
 
 
@@ -836,6 +826,21 @@ Proceedings of the 9th Python in Science Conference.
 Pedregosa et al. (2011).
 \textit{Scikit-learn: Machine Learning in Python}.
 JMLR.
+
+\bibitem{numpy}
+Harris, C. R., et al. (2020).
+\textit{Array programming with NumPy}.
+Nature, 585, 357–362.
+
+\bibitem{matplotlib}
+Hunter, J. D. (2007).
+\textit{Matplotlib: A 2D graphics environment}.
+Computing in Science \& Engineering, 9(3), 90-95.
+
+\bibitem{seaborn}
+Waskom, M. L. (2021).
+\textit{Seaborn: statistical data visualization}.
+Journal of Open Source Software, 6(60), 3021.
 
 
 \end{thebibliography}
