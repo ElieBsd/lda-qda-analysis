@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 
-def plot_correlation_heatmap(X, title, figsize=(12, 10)):
+def plot_correlation_heatmap(X, title, figsize=(8, 6)):
     """
     Génère, affiche et sauvegarde une heatmap de corrélation pour un DataFrame donné.
     
@@ -37,8 +37,13 @@ def plot_correlation_heatmap(X, title, figsize=(12, 10)):
     plt.title(title, fontsize=16)
     plt.tight_layout()
     
+    output_dir = Path("graph/Correlation_Matrix")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
     filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
-    plt.savefig(f"graph/Correlation_Matrix/{filename}", dpi=300, bbox_inches='tight')
+    save_path = output_dir / filename
+    
+    plt.savefig(save_path, dpi=300, bbox_inches='tight')
     plt.show()
     plt.close()
 
@@ -100,9 +105,13 @@ def plot_decision_boundary(model_class, X, y, feature_names, title):
     plt.ylabel(f"{feature_names[1]} (Standardisée)")
     
     model_name = model_class.__name__
-    filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
-    plt.savefig(f"graph/{model_name}/{filename}")
+    output_dir = Path(f"graph/{model_name}")
+    output_dir.mkdir(parents=True, exist_ok=True)
     
+    filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
+    save_path = output_dir / filename
+    
+    plt.savefig(save_path)
     plt.show()
     
 
@@ -240,8 +249,13 @@ def plot_learning_curve(model_class, X_train, y_train, X_test, y_test, dataset_n
     plt.ylim(0.5, 1.01)
 
     # Sauvegarde
+    output_dir = Path("graph/Sensitivity_Robustness")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
     filename = f"LDA_Learning_Curve_{dataset_name.replace(' ', '_')}.png"
-    plt.savefig(f"graph/Sensitivity_Robustness/{filename}")
+    save_path = output_dir / filename
+    
+    plt.savefig(save_path)
     plt.show()
 
 
@@ -343,8 +357,12 @@ def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, datas
     plt.legend()
     plt.ylim(0.1, 1.01) 
 
+    output_dir = Path("graph/Sensitivity_Robustness")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
     filename = f"LDA_Noise_{noise_mode}_{dataset_name.replace(' ', '_')}.png"
-    plt.savefig(f"graph/Sensitivity_Robustness/{filename}")
+    save_path = output_dir / filename
+    plt.savefig(save_path)
     plt.show()
 
 
@@ -494,7 +512,7 @@ def plot_loglikelihood(results, model_class, dataset_name):
     plt.tight_layout()
 
     output_dir = Path("graph/LogLikelihood")
-    output_dir.mkdir(exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     filename = f"CV_{model_class.__name__}_{dataset_name.replace(' ', '_')}.png"
     plt.savefig(output_dir / filename)
