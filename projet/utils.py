@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 
-def plot_correlation_heatmap(X, title, figsize=(8, 6)):
+def plot_correlation_heatmap(X, title, figsize):
     """
     Génère, affiche et sauvegarde une heatmap de corrélation pour un DataFrame donné.
     
