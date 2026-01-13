@@ -51,16 +51,20 @@ def plot_correlation_heatmap(X, title, figsize):
 
 def standardize_data(X_train, X_test, y_train, y_test):
     """
-    Applique la standardisation (StandardScaler) sur les données.
-    Suit la règle stricte : fit sur train, transform sur test.
-    Convertit le tout en tableaux NumPy.
+    Applique la standardisation (StandardScaler) sur les données d'entraînement et de test.
+    
+    Cette fonction suit la règle stricte de non-fuite d'information (data leakage) :
+    le scaler est ajusté (fit) uniquement sur le jeu d'entraînement.
     
     Args:
-        X_train, X_test : DataFrames ou Arrays des features
-        y_train, y_test : Series ou Arrays des labels
+        X_train (pd.DataFrame ou np.ndarray): Features d'entraînement.
+        X_test (pd.DataFrame ou np.ndarray): Features de test.
+        y_train (pd.Series ou np.ndarray): Labels d'entraînement.
+        y_test (pd.Series ou np.ndarray): Labels de test.
         
     Returns:
-        X_train_np, X_test_np, y_train_np, y_test_np (Toutes en numpy array)
+        tuple: (X_train_np, X_test_np, y_train_np, y_test_np)
+               Tous les éléments retournés sont convertis en numpy array.
     """
 
     scaler = StandardScaler()
@@ -76,6 +80,22 @@ def standardize_data(X_train, X_test, y_train, y_test):
 
 
 def plot_decision_boundary(model_class, X, y, feature_names, title):
+    """
+    Visualise la frontière de décision d'un modèle en 2D.
+    
+    La fonction :
+    1. Sélectionne les 2 premières colonnes de X.
+    2. Ré-entraîne une instance du modèle sur ces 2 dimensions uniquement.
+    3. Crée une grille (mesh) pour prédire et tracer les zones de décision.
+    4. Sauvegarde le graphique dans un sous-dossier nommé selon le modèle.
+
+    Args:
+        model_class (class): La classe du modèle à instancier (ex: LDA ou QDA).
+        X (np.ndarray): Matrice des features (doit être standardisée au préalable).
+        y (np.ndarray): Vecteur des labels.
+        feature_names (list): Liste des noms des features (pour les axes).
+        title (str): Titre du graphique.
+    """
     #On garde que les 2 premières colonnes pour la visualisation
     X_vis = X[:, :2] # X doit être standardiser
     
@@ -118,19 +138,20 @@ def plot_decision_boundary(model_class, X, y, feature_names, title):
 
 def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_name="Model"):
     """
-    Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné.
+    Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné et rapporte Accuracy et F1-Score.
     
     Args:
-        model_class: La CLASSE du modèle (ex: QDA, pas une instance qda = QDA())
-                     Le modèle doit avoir les méthodes .fit() et .predict()
-        X: Données (numpy array)
-        y: Labels (numpy array)
-        n_splits: Nombre de plis (Folds)
-        random_state: Seed pour la reproductibilité
-        name: Nom pour l'affichage (ex: "QDA Cancer")
+        model_class (class): La classe du modèle (ex: QDA, pas une instance qda = QDA())
+                              Le modèle doit avoir les méthodes .fit() et .predict()
+        X (np.ndarray): Données d'entrée.
+        y (np.ndarray): Labels.
+        n_splits(int, optional): Nombre de plis (folds) pour la validation. Défaut 5.
+        random_state (int, optional): Seed pour la reproductibilité. Défaut 10.
+        model_name (str, optional): Nom du modèle pour l'affichage. Défaut "Model".
         
     Returns:
-        dict: Dictionnaire contenant les moyennes et écarts-types
+        dict: Dictionnaire contenant les moyennes et écarts-types des métriques :
+              {'mean_accuracy', 'std_accuracy', 'mean_f1'}.
     """
     print(f"\n=== DÉBUT CROSS-VALIDATION : {model_name} ({n_splits}-Fold) ===")
     
@@ -515,6 +536,7 @@ def plot_loglikelihood(results, model_class, dataset_name):
     output_dir.mkdir(parents=True, exist_ok=True)
 
     filename = f"CV_{model_class.__name__}_{dataset_name.replace(' ', '_')}.png"
-    plt.savefig(output_dir / filename)
+    save_path = output_dir / filename
+    plt.savefig(save_path)
 
     plt.show()
