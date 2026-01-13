@@ -38,7 +38,7 @@ def plot_correlation_heatmap(X, title, figsize=(12, 10)):
     plt.tight_layout()
     
     filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
-    plt.savefig(f"graph/Data_Correlation/{filename}.png", dpi=300, bbox_inches='tight')
+    plt.savefig(f"graph/Correlation_Matrix/{filename}", dpi=300, bbox_inches='tight')
     plt.show()
     plt.close()
 
