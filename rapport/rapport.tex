@@ -426,7 +426,7 @@ Ce pseudo-code met bien en évidence la différence de coût computationnel : co
 % --- 2.4.5 ---
 \subsubsection{Classifieur k-NN}
 \label{sec:knn}
-%TODO je vous laisse compléter
+Dans cette analyse, nous avons utilisé le classifieur de référence k-Nearest Neighbors (k-NN) tel qu’implémenté dans la librairie Scikit-learn. Contrairement aux modèles LDA et QDA, le classifieur k-NN repose sur un hyperparamètre essentiel, k, correspondant au nombre de voisins pris en compte pour la classification d’un échantillon. Le choix de ce paramètre est déterminant pour les performances du modèle. Ainsi, une recherche itérative a été effectuée sur plusieurs valeurs de k, et la valeur optimale a été sélectionnée en maximisant la métrique du rappel. Ce choix est motivé par le contexte applicatif des jeux de données étudiés, pour lesquels la détection d’un maximum de vrais positifs est considérée comme prioritaire.
 
 
 % --- 2.5 ---
@@ -739,6 +739,9 @@ Les figures illustrent les frontières de décision ainsi que les ellipsoïdes d
 \end{figure}
 
 
+On observe que, sur l’ensemble d’entraînement, QDA épouse plus finement la séparation entre les classes, tandis que sur l’ensemble de test, cette flexibilité supplémentaire peut entraîner une légère sensibilité aux points proches de la frontière. Ces visualisations mettent en évidence le compromis biais–variance entre LDA, plus contraint mais stable, et QDA, plus flexible mais potentiellement plus sensible aux variations locales des données.
+
+
 \begin{figure}[H]
     \centering
 
@@ -763,7 +766,7 @@ Les figures illustrent les frontières de décision ainsi que les ellipsoïdes d
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Telescope_fAsym_vs_fDist.png}
-    \caption{Frontière de décision obtenue avec LDA sur le jeu de données MAGIC Gamma Telescope.}
+    \caption{Frontière de décision obtenue sur le jeu de données MAGIC Gamma Telescope.}
     \label{fig:lda_magic}
 \end{figure}
 
