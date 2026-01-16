@@ -8,15 +8,15 @@ from sklearn.model_selection import train_test_split
 CANCER_DATA_NAME = "Breast Cancer"
 CANCER_DATA_PATH = Path("../dataset/breast_cancer_wisconsin_diagnostic/breast_cancer_wisconsin_diagnostic.csv")
 
-CANCER_FEATURE_NAMES = [
+CANCER_FEATURES = [
     'radius', 'texture', 'perimeter', 'area', 'smoothness',
     'compactness', 'concavity', 'concave_points', 'symmetry', 'fractal_dim'
 ]
 
 CANCER_COLS = ['ID', 'Diagnosis']
-CANCER_COLS += [f"{n}_mean" for n in CANCER_FEATURE_NAMES]
-CANCER_COLS += [f"{n}_se" for n in CANCER_FEATURE_NAMES]
-CANCER_COLS += [f"{n}_worst" for n in CANCER_FEATURE_NAMES]
+CANCER_COLS += [f"{n}_mean" for n in CANCER_FEATURES]
+CANCER_COLS += [f"{n}_se" for n in CANCER_FEATURES]
+CANCER_COLS += [f"{n}_worst" for n in CANCER_FEATURES]
 
 # Magic Telescope
 TELESCOPE_DATA_NAME = "MAGIC Telescope"
