@@ -49,6 +49,7 @@ def plot_correlation_heatmap(X, title, figsize):
 
 
 
+<<<<<<< Updated upstream
 def standardize_data(X_train, X_test, y_train, y_test):
     """
     Applique la standardisation (StandardScaler) sur les données d'entraînement et de test.
@@ -66,16 +67,31 @@ def standardize_data(X_train, X_test, y_train, y_test):
         tuple: (X_train_np, X_test_np, y_train_np, y_test_np)
                Tous les éléments retournés sont convertis en numpy array.
     """
+=======
+    def standardize_data(X_train, X_test, y_train, y_test):
+        """
+        Applique la standardisation (StandardScaler) sur les données.
+        Suit la règle stricte : fit sur train, transform sur test.
+        Convertit le tout en tableaux NumPy.
+        
+        Args:
+            X_train, X_test : DataFrames ou Arrays des features
+            y_train, y_test : Series ou Arrays des labels
+            
+        Returns:
+            X_train_np, X_test_np, y_train_np, y_test_np (Toutes en numpy array)
+        """
+>>>>>>> Stashed changes
 
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
-    return (
-        np.array(X_train_scaled), 
-        np.array(X_test_scaled), 
-        np.array(y_train), 
-        np.array(y_test)
-    )
+        scaler = StandardScaler()
+        X_train_scaled = scaler.fit_transform(X_train)
+        X_test_scaled = scaler.transform(X_test)
+        return (
+            np.array(X_train_scaled), 
+            np.array(X_test_scaled), 
+            np.array(y_train), 
+            np.array(y_test)
+        )
 
 
 
@@ -157,6 +173,8 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_n
     
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     accuracies = []
+    precisions = []
+    recalls = []
     f1_scores = []
     
     for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X, y)):
@@ -174,24 +192,34 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_n
         # Calcul des métriques
         m = Metrics(y_sub_val, preds)
         acc = m.accuracy()
+        prec = m.precision()
+        recall = m.recall()
         f1 = m.F1_score()
         
         accuracies.append(acc)
+        precisions.append(prec)
+        recalls.append(recall)
         f1_scores.append(f1)
         
         print(f"Fold {fold_idx+1} : Accuracy = {acc:.2%} | F1 = {f1:.2%}")
 
     mean_acc = np.mean(accuracies)
     std_acc = np.std(accuracies)
+    mean_prec = np.mean(precisions)
+    mean_rec = np.mean(recalls)
     mean_f1 = np.mean(f1_scores)
     
     print(f"--- RÉSULTATS MOYENS ({model_name}) ---")
     print(f"Accuracy : {mean_acc:.2%} (+/- {std_acc:.2%})")
+    print(f"Precision : {mean_prec:.2%}")
+    print(f"Recall : {mean_rec:.2%}")
     print(f"F1 Score : {mean_f1:.2%}")
     
     return {
         "mean_accuracy": mean_acc,
         "std_accuracy": std_acc,
+        "mean_precision": mean_prec,
+        "mean_recall": mean_rec,
         "mean_f1": mean_f1
     }
 

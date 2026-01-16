@@ -586,7 +586,8 @@ Nous présentons ici les résultats obtenus sur l'ensemble de test.
 \midrule
 LDA & 96.49 & 100.00 & 89.74 & 94.59 \\
 QDA & 98.25 & 95.12 & 100.00 & 97.50 \\
-k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
+k-NN ($k=1$) & 98.25 & 97.44 & 97.44 & 97.44 \\
+k-NN ($k=3$) & 98.25 & 100.00 & 94.87 & 97.37 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
@@ -602,7 +603,8 @@ k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
 \midrule
 LDA & 77.71 & 77.99 & 90.65 & 83.84 \\
 QDA & 77.89 & 76.38 & 94.60 & 84.52 \\
-k-NN ($k=5$) & 0.00 & 0.00 & 0.00 & 0.00 \\
+k-NN ($k=1$) & 81.12 & 82.33 & 89.66 & 85.84 \\
+k-NN ($k=65$) & 83.10 & 81.28 & 95.51 & 87.82 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
@@ -631,7 +633,39 @@ Pour le dataset \textbf{MAGIC Gamma Telescope}, la QDA offre des résultats trè
 \subsubsection{Analyse des résultats : k-Nearest Neighbors (k-NN)}
 
 \textit{TODO}
-% TODO: analyse des résultats k-NN 
+% TODO: analyse des résultats k-NN
+
+% TABLEAU RESULTAT cv CANCER
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
+\midrule
+LDA & 95.82 & 98.73 & 90.17 & 94.22 \\
+QDA & 95.60 & 95.98 & 92.49 & 94.13 \\
+k-NN ($k=3$) & 96.48 & 99.41 & 91.36 & 95.17 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
+\label{tab:results_cancer}
+\end{table}
+
+% TABLEAU RESULTAT cv Telescope
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
+\midrule
+LDA & 78.61 & 79.34 & 90.80 & 84.68 \\
+QDA & 78.51 & 77.52 & 94.36 & 85.11 \\
+k-NN ($k=65$) & 82.55 & 80.45 & 96.70 & 87.83 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
+\label{tab:results_telescope}
+\end{table}
 
 \subsubsection{Comparaison des modèles}
 
@@ -684,7 +718,27 @@ La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de 
 \textit{TODO}
 % TODO: comparaison LDA/QDA vs k-NN
 
+% TABLEAU RESULTAT cv CANCER
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
+\midrule
+LDAfromScratch & 96.49 & 100.00 & 89.74 & 94.59 \\
+LDASciKit & 96.49 & 100.00 & 89.74 & 94.59 \\
+LDAfromScratch & 77.71 & 77.99 & 90.65 & 83.84 \\
+LDASciKit & 77.68 & 77.98 & 90.61 & 83.82 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
+\label{tab:results_cancer}
+\end{table}
 
+Les résultats obtenus avec notre implémentation de l’analyse discriminante linéaire sont quasiment identiques à ceux fournis par l’implémentation de référence de la librairie scikit-learn. Les légers écarts observés entre notre implémentation de LDA et celle de scikit-learn s’expliquent principalement par des différences de résolution numérique. Notre implémentation repose sur une inversion explicite de la matrice de covariance, accompagnée d’une régularisation additive, tandis que scikit-learn utilise une décomposition en valeurs singulières plus stable numériquement. Ces différences entraînent de faibles variations dues aux erreurs d’arrondi, sans impact significatif sur les performances globales, ce qui confirme la validité de notre implémentation.
+
+
+Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d’analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l’inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d’orientations distinctes, ainsi qu’à des frontières de décision non linéaires.
 
 % --- 3.3 ---
 \subsection{Analyse de sensibilité}
