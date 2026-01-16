@@ -574,7 +574,7 @@ Cette stabilité confirme que les modèles généralisent bien sur ce jeu de don
 \section{Résultats}
 
 % --- 3.1 ---
-\subsection{Performances des modèles}
+\subsection{Résultats de Performances des modèles}
 Nous présentons ici les résultats obtenus sur l'ensemble de test.
 
 % TABLEAU RESULTAT CANCER
@@ -614,7 +614,7 @@ k-NN ($k=65$) & 83.10 & 81.28 & 95.51 & 87.82 \\
 
 
 % --- 3.2 ---
-\subsection{Comparaisons et Interprétations}
+\subsection{Interprétations des résultats}
 \label{sec:comparaison}
 Cette section détaille l'analyse des performances obtenues pour chaque modèle sur les ensembles de test, ainsi qu'une comparaison critique de leurs capacités de généralisation.
 
@@ -643,9 +643,10 @@ Jeu de données MAGIC Gamma Telescope
 
 Sur le jeu de données MAGIC Gamma Telescope, le classifieur k-NN surpasse nettement les modèles LDA et QDA sur l’ensemble des métriques évaluées. En particulier, l’accuracy augmente d’environ 5.4\% par rapport aux modèles discriminants, tandis que le rappel progresse d’environ 6\% par rapport à LDA et de plus de 2\% par rapport à QDA. Cette amélioration est significativement plus marquée que celle observée sur le jeu de données Breast Cancer Diagnostic. Alors que QDA présentait des performances proches de k-NN sur le premier jeu de données, il se rapproche ici davantage de LDA en termes de résultats. Ces observations suggèrent que la séparation entre les classes dans le jeu de données MAGIC Gamma Telescope n’est pas adaptée aux hypothèses de linéarité et de normalité sous-jacentes à LDA et QDA. Le chevauchement important entre les classes pénalise ces modèles, tandis que la nature non paramétrique de k-NN lui permet de mieux s’adapter à la structure complexe des données et d’en tirer parti.
 
-\subsubsection{Comparaison des modèles}
+\subsection{Comparaison des modèles}
 
-\paragraph{LDA vs QDA}
+\subsubsection{LDA vs QDA}
+
 La comparaison entre l'Analyse Discriminante Linéaire et Quadratique met en évidence l'impact de l'hypothèse d'homoscédasticité (matrices de covariance communes).
 
 Sur le jeu de données \textbf{Breast Cancer}, la QDA surpasse la LDA (F1-score de 97.50\% contre 94.59\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, trop rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA excelle (Rappel parfait).
