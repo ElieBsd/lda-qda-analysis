@@ -36,7 +36,7 @@ def plot_correlation_heatmap(X, dataset_name, figsize):
     
     Args:
         X (pd.DataFrame): Le dataframe contenant les features (variables numériques).
-        title (str): Le titre du graphique.
+        dataset_name (str): Nom du jeu de données.
         figsize (tuple): La taille de la figure (largeur, hauteur).
     """
     
@@ -102,7 +102,7 @@ def plot_decision_boundary(type, model_class, dataset_name, feature_names, X, y)
     Args:
         type (str): Linéaire / Quadratique
         model_class (class): La classe du modèle à instancier (ex: LDA ou QDA).
-        dataset_name (str): Le nom du dataset.
+        dataset_name (str): Nom du jeu de données.
         X (np.ndarray): Matrice des features (doit être standardisée au préalable).
         y (np.ndarray): Vecteur des labels.
         feature_names (list): Liste des noms des features (pour les axes).
@@ -140,18 +140,19 @@ def plot_decision_boundary(type, model_class, dataset_name, feature_names, X, y)
     
 
 
-def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_state=10):
+def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_state=10, **margs):
     """
     Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné et rapporte Accuracy et F1-Score.
     
     Args:
         model_class (class): La classe du modèle (ex: QDA, pas une instance qda = QDA())
                               Le modèle doit avoir les méthodes .fit() et .predict()
+        dataset_name (str): Nom du jeu de données.    
         X (np.ndarray): Données d'entrée.
         y (np.ndarray): Labels.
         n_splits(int, optional): Nombre de plis (folds) pour la validation. Défaut 5.
         random_state (int, optional): Seed pour la reproductibilité. Défaut 10.
-        model_name (str, optional): Nom du modèle pour l'affichage. Défaut "Model".
+        **margs: Arguments pour le constructeur du model.
         
     Returns:
         dict: Dictionnaire contenant les moyennes et écarts-types des métriques :
@@ -171,7 +172,7 @@ def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_sta
         y_sub_train, y_sub_val = y[train_idx], y[val_idx]
         
         # Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
-        model = model_class() 
+        model = model_class(**margs) 
         model.fit(X_sub_train, y_sub_train)
         
         # Prédiction
