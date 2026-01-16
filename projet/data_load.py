@@ -22,7 +22,7 @@ CANCER_COLS += [f"{n}_worst" for n in CANCER_FEATURE_NAMES]
 TELESCOPE_DATA_NAME = "MAGIC Telescope"
 TELESCOPE_DATA_PATH = Path("../dataset/MAGIC_Gamma_Telescope/MAGIC_Gamma_Telescope.csv")
 
-TELESCOPE_COLS = [
+TELESCOPE_FEATURES = [
     'fLength', 'fWidth', 'fSize', 'fConc', 'fConc1',
     'fAsym', 'fM3Long', 'fM3Trans', 'fAlpha', 'fDist',
     'class'
@@ -74,7 +74,7 @@ def load_telescope_data(path: Path = TELESCOPE_DATA_PATH):
     """
     data = pd.read_csv(
         path, 
-        names=TELESCOPE_COLS, 
+        names=TELESCOPE_FEATURES, 
         header=0,  
         sep=",",
         quotechar=' ',   # Dit à pandas que les " " entourent les données

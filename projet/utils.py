@@ -11,9 +11,21 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from pathlib import Path
 
+def get_graph_path(category, *args):
+    def format(text):
+        return text.replace(" ", "_").replace("(", "").replace(")", "")
+
+    graph_dir = Path("./graph/", format(category))
+    graph_dir.mkdir(parents=True, exist_ok=True)
+
+    filename = "_".join(
+        format(arg) for arg in args
+    )
+
+    return graph_dir / filename
 
 
-def plot_correlation_heatmap(X, title, figsize):
+def plot_correlation_heatmap(X, dataset_name, figsize):
     """
     Génère, affiche et sauvegarde une heatmap de corrélation pour un DataFrame donné.
     
@@ -34,22 +46,15 @@ def plot_correlation_heatmap(X, title, figsize):
                 square=True,
                 cbar_kws={"shrink": .5})
 
-    plt.title(title, fontsize=16)
+    plt.title(f"Matrice de Corrélation ({dataset_name})", fontsize=16)
     plt.tight_layout()
     
-    output_dir = Path("graph/Correlation_Matrix")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    
-    filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
-    save_path = output_dir / filename
-    
-    plt.savefig(save_path, dpi=300, bbox_inches='tight')
+    plt.savefig(get_graph_path("Correlation Matrix", "CM", dataset_name), dpi=300, bbox_inches='tight')
     plt.show()
     plt.close()
 
 
 
-<<<<<<< Updated upstream
 def standardize_data(X_train, X_test, y_train, y_test):
     """
     Applique la standardisation (StandardScaler) sur les données d'entraînement et de test.
@@ -67,35 +72,19 @@ def standardize_data(X_train, X_test, y_train, y_test):
         tuple: (X_train_np, X_test_np, y_train_np, y_test_np)
                Tous les éléments retournés sont convertis en numpy array.
     """
-=======
-    def standardize_data(X_train, X_test, y_train, y_test):
-        """
-        Applique la standardisation (StandardScaler) sur les données.
-        Suit la règle stricte : fit sur train, transform sur test.
-        Convertit le tout en tableaux NumPy.
-        
-        Args:
-            X_train, X_test : DataFrames ou Arrays des features
-            y_train, y_test : Series ou Arrays des labels
-            
-        Returns:
-            X_train_np, X_test_np, y_train_np, y_test_np (Toutes en numpy array)
-        """
->>>>>>> Stashed changes
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
 
-        scaler = StandardScaler()
-        X_train_scaled = scaler.fit_transform(X_train)
-        X_test_scaled = scaler.transform(X_test)
-        return (
-            np.array(X_train_scaled), 
-            np.array(X_test_scaled), 
-            np.array(y_train), 
-            np.array(y_test)
-        )
+    return (
+        np.array(X_train_scaled), 
+        np.array(X_test_scaled), 
+        np.array(y_train), 
+        np.array(y_test)
+    )
 
 
-
-def plot_decision_boundary(model_class, X, y, feature_names, title):
+def plot_decision_boundary(type, model_class, dataset_name, feature_names, X, y):
     """
     Visualise la frontière de décision d'un modèle en 2D.
     
@@ -106,11 +95,12 @@ def plot_decision_boundary(model_class, X, y, feature_names, title):
     4. Sauvegarde le graphique dans un sous-dossier nommé selon le modèle.
 
     Args:
+        type (str): Linéaire / Quadratique
         model_class (class): La classe du modèle à instancier (ex: LDA ou QDA).
+        dataset_name (str): Le nom du dataset.
         X (np.ndarray): Matrice des features (doit être standardisée au préalable).
         y (np.ndarray): Vecteur des labels.
         feature_names (list): Liste des noms des features (pour les axes).
-        title (str): Titre du graphique.
     """
     #On garde que les 2 premières colonnes pour la visualisation
     X_vis = X[:, :2] # X doit être standardiser
@@ -136,23 +126,16 @@ def plot_decision_boundary(model_class, X, y, feature_names, title):
     cmap_bold = ListedColormap(['#FF0000', '#00FF00'])
     plt.contourf(xx, yy, Z, cmap=cmap_light, alpha=0.3)
     plt.scatter(X_vis[:, 0], X_vis[:, 1], c=y, cmap=cmap_bold, edgecolor='k', s=20)
-    plt.title(title)
+    plt.title(f"Frontière {type} - {model_class.__name__} ({dataset_name})")
     plt.xlabel(f"{feature_names[0]} (Standardisée)")
     plt.ylabel(f"{feature_names[1]} (Standardisée)")
     
-    model_name = model_class.__name__
-    output_dir = Path(f"graph/{model_name}")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    
-    filename = title.replace(" ", "_").replace("(", "").replace(")", "") + ".png"
-    save_path = output_dir / filename
-    
-    plt.savefig(save_path)
+    plt.savefig(get_graph_path("Decision Boundary", f"Frontière {type}", model_class.__name__, dataset_name))
     plt.show()
     
 
 
-def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_name="Model"):
+def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_state=10):
     """
     Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné et rapporte Accuracy et F1-Score.
     
@@ -169,7 +152,7 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_n
         dict: Dictionnaire contenant les moyennes et écarts-types des métriques :
               {'mean_accuracy', 'std_accuracy', 'mean_f1'}.
     """
-    print(f"\n=== DÉBUT CROSS-VALIDATION : {model_name} ({n_splits}-Fold) ===")
+    print(f"\n=== Cross Validation ({n_splits}-Fold) - {model_class.__name__} ({dataset_name}) ===")
     
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     accuracies = []
@@ -209,7 +192,7 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_n
     mean_rec = np.mean(recalls)
     mean_f1 = np.mean(f1_scores)
     
-    print(f"--- RÉSULTATS MOYENS ({model_name}) ---")
+    print(f"--- Résultats Moyens {model_class.__name__} ({dataset_name}) ---")
     print(f"Accuracy : {mean_acc:.2%} (+/- {std_acc:.2%})")
     print(f"Precision : {mean_prec:.2%}")
     print(f"Recall : {mean_rec:.2%}")
@@ -227,7 +210,7 @@ def run_cross_validation(model_class, X, y, n_splits=5, random_state=10, model_n
 
 # 5) Pour l’Analyse Discriminante Linéaire, donnez l’évolution de ces métriques sur votre jeu de test initial en fonction:
     # a)  du volume de données utilis´ees pour l’apprentissage (différents pourcentages du train set).
-def plot_learning_curve(model_class, X_train, y_train, X_test, y_test, dataset_name):
+def plot_learning_curve(model_class, dataset_name, X_train, y_train, X_test, y_test):
     """
     Étudie l'évolution des performances de la LDA sur un jeu de test fixe
     en fonction du volume de données d'apprentissage.
@@ -236,7 +219,7 @@ def plot_learning_curve(model_class, X_train, y_train, X_test, y_test, dataset_n
     car la standardisation est refaite à l'intérieur pour éviter le data leakage.
     """
 
-    print(f"\n--- Learning Curve LDA - {dataset_name} ---")
+    print(f"\n--- Learning Curve - {model_class.__name__} ({dataset_name}) ---")
 
     np.random.seed(42)  # Reproductibilité
 
@@ -298,19 +281,13 @@ def plot_learning_curve(model_class, X_train, y_train, X_test, y_test, dataset_n
     plt.ylim(0.5, 1.01)
 
     # Sauvegarde
-    output_dir = Path("graph/Sensitivity_Robustness")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    
-    filename = f"LDA_Learning_Curve_{dataset_name.replace(' ', '_')}.png"
-    save_path = output_dir / filename
-    
-    plt.savefig(save_path)
+    plt.savefig(get_graph_path("Sensitivity Robustness", "Learning Curve", model_class.__name__, dataset_name))
     plt.show()
 
 
     
 # b & c)  des pourcentages différents de bruit dans les donnees d’apprentissage et particulièrement dans les variables indépendantes(b), dans les variable dépendantes(c).
-def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, dataset_name, noise_mode='features'):
+def plot_noise_sensitivity(model_class, dataset_name, X_train, y_train, X_test, y_test, noise_mode='features'):
     """
     Étudie la robustesse de la LDA face au bruit introduit UNIQUEMENT
     dans les données d'apprentissage.
@@ -319,7 +296,7 @@ def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, datas
     noise_mode = 'labels'   : label flipping sur y_train
     """
 
-    print(f"\n--- Analyse de sensibilité au bruit ({noise_mode}) - {dataset_name} ---")
+    print(f"\n=== Analyse de sensibilité au bruit ({noise_mode}) - {model_class.__name__} ({dataset_name}) ===")
 
     # --- CORRECTION : Conversion immédiate en Numpy pour éviter les erreurs Pandas ---
     X_train = np.array(X_train)
@@ -405,13 +382,8 @@ def plot_noise_sensitivity( model_class, X_train, y_train, X_test, y_test, datas
     plt.grid(True, linestyle='--', alpha=0.7)
     plt.legend()
     plt.ylim(0.1, 1.01) 
-
-    output_dir = Path("graph/Sensitivity_Robustness")
-    output_dir.mkdir(parents=True, exist_ok=True)
     
-    filename = f"LDA_Noise_{noise_mode}_{dataset_name.replace(' ', '_')}.png"
-    save_path = output_dir / filename
-    plt.savefig(save_path)
+    plt.savefig(get_graph_path("Sensitivity Robustness", "Noise", noise_mode, model_class.__name__, dataset_name))
     plt.show()
 
 
@@ -452,7 +424,7 @@ def calculate_log_likelihood(model, X, y):
 
 
 
-def run_cross_validation_log_likelihood(model_class, X, y, n_splits=5, random_state=10, model_name="Model"):
+def run_cross_validation_log_likelihood(model_class, dataset_name, X, y, n_splits=5, random_state=10):
     """
     Effectue une validation croisée stratifiée (K-Fold) pour un modèle donné
     et calcule la log-vraisemblance sur chaque pli 
@@ -470,7 +442,7 @@ def run_cross_validation_log_likelihood(model_class, X, y, n_splits=5, random_st
     Returns:
         dict: Dictionnaire contenant les moyennes et écarts-types
     """
-    print(f"\n=== DÉBUT CROSS-VALIDATION Log-Vraisemblance : {model_name} ({n_splits}-Fold) ===")
+    print(f"\n=== Cross-Validation Log-Vraisemblance ({n_splits}-Fold) - {model_class.__name__} ({dataset_name}) ===")
     
     # Initialisation du StratifiedKFold
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
@@ -510,7 +482,7 @@ def run_cross_validation_log_likelihood(model_class, X, y, n_splits=5, random_st
     mean_ll_val = np.mean(log_likelihoods_val)
     std_ll_val = np.std(log_likelihoods_val)
     
-    print(f"--- RÉSULTATS MOYENS ({model_name}) ---")
+    print(f"--- Résultats Moyens {model_class.__name__} ({dataset_name}) ---")
     print(f"Log-Vraisemblance Train : {mean_ll_train:.6f} (+/- {std_ll_train:.6f})")
     print(f"Log-Vraisemblance Val. : {mean_ll_val:.6f} (+/- {std_ll_val:.6f})")
     
@@ -560,11 +532,6 @@ def plot_loglikelihood(results, model_class, dataset_name):
     plt.axhline(0, linewidth=1)
     plt.tight_layout()
 
-    output_dir = Path("graph/LogLikelihood")
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    filename = f"CV_{model_class.__name__}_{dataset_name.replace(' ', '_')}.png"
-    save_path = output_dir / filename
-    plt.savefig(save_path)
+    plt.savefig(get_graph_path("LogLikelihood", "CV", model_class.__name__, dataset_name))
 
     plt.show()
