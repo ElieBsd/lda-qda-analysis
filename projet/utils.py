@@ -87,58 +87,7 @@ def standardize_data(X_train, X_test, y_train, y_test):
         np.array(y_train), 
         np.array(y_test)
     )
-
-
-def plot_decision_boundary(type, model_class, dataset_name, feature_names, X, y):
-    """
-    Visualise la frontière de décision d'un modèle en 2D.
     
-    La fonction :
-    1. Sélectionne les 2 premières colonnes de X.
-    2. Ré-entraîne une instance du modèle sur ces 2 dimensions uniquement.
-    3. Crée une grille (mesh) pour prédire et tracer les zones de décision.
-    4. Sauvegarde le graphique dans un sous-dossier nommé selon le modèle.
-
-    Args:
-        type (str): Linéaire / Quadratique
-        model_class (class): La classe du modèle à instancier (ex: LDA ou QDA).
-        dataset_name (str): Nom du jeu de données.
-        X (np.ndarray): Matrice des features (doit être standardisée au préalable).
-        y (np.ndarray): Vecteur des labels.
-        feature_names (list): Liste des noms des features (pour les axes).
-    """
-    #On garde que les 2 premières colonnes pour la visualisation
-    X_vis = X[:, :2] # X doit être standardiser
-    
-    #On ré-entraîne un petit modèle juste pour la visualisation
-    model_vis = model_class()
-    model_vis.fit(X_vis, y)
-    
-    #grille
-    h = .02
-    x_min, x_max = X_vis[:, 0].min() - 1, X_vis[:, 0].max() + 1
-    y_min, y_max = X_vis[:, 1].min() - 1, X_vis[:, 1].max() + 1
-    xx, yy = np.meshgrid(np.arange(x_min, x_max, h),
-                         np.arange(y_min, y_max, h))
-    
-    #Prédiction
-    grid_data = np.c_[xx.ravel(), yy.ravel()] #On doit aplatir xx et yy pour les passer dans predict
-    Z = model_vis.predict(grid_data)
-    Z = np.array(Z).reshape(xx.shape)
-    
-    plt.figure(figsize=(10, 6))
-    cmap_light = ListedColormap(['#FFAAAA', '#AAFFAA']) 
-    cmap_bold = ListedColormap(['#FF0000', '#00FF00'])
-    plt.contourf(xx, yy, Z, cmap=cmap_light, alpha=0.3)
-    plt.scatter(X_vis[:, 0], X_vis[:, 1], c=y, cmap=cmap_bold, edgecolor='k', s=20)
-    plt.title(f"Frontière {type} - {model_class.__name__} ({dataset_name})")
-    plt.xlabel(f"{feature_names[0]} (Standardisée)")
-    plt.ylabel(f"{feature_names[1]} (Standardisée)")
-    
-    plt.savefig(get_graph_path("Decision Boundary", f"Frontière {type}", model_class.__name__, dataset_name))
-    plt.show()
-    
-
 
 def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_state=10, **margs):
     """
@@ -562,7 +511,7 @@ def plot_ellipse(mean, cov, color, ax):
     ax.add_artist(ell)
 
 
-def plot_result(estimator, X, y, ax):
+def plot_decision_boundary(estimator, title, X, y, ax):
     cmap = colors.ListedColormap(["tab:red", "tab:blue"])
     DecisionBoundaryDisplay.from_estimator(
         estimator,
@@ -611,6 +560,7 @@ def plot_result(estimator, X, y, ax):
     plot_ellipse(estimator.means_[0], covariance[0], "tab:red", ax)
     plot_ellipse(estimator.means_[1], covariance[1], "tab:blue", ax)
 
+    ax.set_title(title)
     ax.set_box_aspect(1)
     ax.spines["top"].set_visible(False)
     ax.spines["bottom"].set_visible(False)
