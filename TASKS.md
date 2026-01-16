@@ -13,5 +13,5 @@ Faire un fichier `dataset.py` contenant les données uniquement et les importer 
 7. Agon
 8. Antoine
 9. Antoine
-10. Agon (bg l'assistante m'a dit que tu peux le faire pour un seul ensemble de donnée)
+10. Agon
 11. Simon
