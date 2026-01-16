@@ -944,11 +944,43 @@ Le phénomène est particulièrement marqué pour le dataset Breast Cancer, où 
 
 % --- SECTION 4 : CONCLUSIONS ---
 \section{Conclusions}
-\label{sec:conclusion}
-Ce projet a permis de mettre en évidence les forces et faiblesses de l'analyse discriminante...
-% TODO blabla
+\label{sec:conclusions}
 
+Ce projet avait pour objectif d'étudier en profondeur les méthodes d'\textbf{Analyse Discriminante Linéaire (LDA)} et l'\textbf{Analyse Discriminante Quadratique (QDA)}, 
+tant d'un point de vue théorique que pratique, à travers une implémentation complète \textit{from scratch} et une évaluation expérimentale sur des jeux de données réels.
 
+Les résultats obtenus montrent que les performances de ces modèles dépendent fortement de la structure des données et de la validité de leurs hypothèses.
+
+\begin{itemize}
+    \item Sur le jeu de données \textit{Breast Cancer Wisconsin}, caractérisé par des distributions relativement proches de la normalité et une séparation claire entre les classes, les méthodes LDA et QDA obtiennent d'excellentes performances. 
+        \begin{itemize}
+            \item \textbf{QDA} se distingue particulièrement par un \textit{recall} parfait, ce qui est crucial dans un contexte de diagnostic médical où il est primordial de limiter les faux négatifs. 
+            \item \textbf{LDA} est légèrement moins performante en termes de \textit{recall}, elle offre une solution plus simple et plus stable, avec des résultats très proches similairement à \textbf{k-NN}.
+        \end{itemize}
+
+    \hspace{0.2cm}
+
+    \item À l'inverse, sur le jeu de données \textit{MAGIC Gamma Telescope}, plus complexe et bruité, les performances des modèles discriminants sont plus limitées.
+        \begin{itemize}
+            \item Les hypothèses de normalité et de séparation linéaire ou quadratique sont moins adaptées, ce qui explique des performances similaires entre \textbf{LDA} et \textbf{QDA}, mais inférieures à celles du \textbf{k-NN}. 
+            \item \textbf{k-NN} s'adapte mieux à la complexité des données et permet de capturer plus efficacement des frontières de décision non linéaires.
+        \end{itemize}
+    \end{itemize}
+
+\paragraph{Les analyses de validation croisée et de log-vraisemblance} ont permis de compléter l'évaluation classique par des métriques de classification, 
+en apportant des informations sur la stabilité et la qualité probabiliste des modèles. 
+
+\paragraph{Les résultats} montrent que la \textbf{LDA} est globalement plus stable que la \textbf{QDA}, notamment sur le jeu de données \textit{Breast Cancer Wisconsin}, où la \textbf{QDA} présente une variabilité plus importante entre les plis. 
+
+\paragraph{Les analyses de sensibilité} confirment également que la \textbf{LDA} est relativement robuste au bruit sur les variables indépendantes, mais reste très sensible au bruit sur les labels, ce qui est attendu pour un modèle génératif.
+
+\paragraph{La comparaison statistique entre LDA et k-NN} via un \textit{test t apparié} n'a pas permis de mettre en évidence de différence statistiquement significative entre les deux modèles sur le jeu de données \textit{Breast Cancer Wisconsin}. 
+Cela suggère que, dans ce contexte, le choix du modèle peut être guidé par des considérations pratiques telles que la simplicité, l'interprétabilité ou le coût computationnel, plutôt que par la seule performance brute.
+
+\paragraph{En conclusion} ce travail met en évidence l'importance d'adapter le choix du modèle aux caractéristiques des données et au contexte applicatif. 
+Les méthodes d'analyse discriminante constituent des outils efficaces, interprétables et performants lorsque leurs hypothèses sont raisonnablement satisfaites, tandis que des approches plus flexibles comme le k-NN peuvent s'avérer préférables pour des données plus complexes. 
+
+Ce projet a également permis de consolider une compréhension approfondie des mécanismes statistiques à la base de ces méthodes, ainsi que des bonnes pratiques expérimentales en apprentissage supervisé.
 
 
 % --- BIBLIOGRAPHIE ---
@@ -1019,7 +1051,7 @@ Conformément aux directives, voici la répartition du travail : A COMPLETER
 \begin{itemize}
     \item \textbf{Bussod Elie :} \ref{sec:intro} ; \ref{sec:maths} ; \ref{sec:pretraitement} ; \ref{sec:pseudo_qda} ; \ref{sec:comparaison}
     \item \textbf{Dosh Daniel :} \ref{sec:pseudo_lda} ; \ref{sec:sensibilite}
-    \item \textbf{Kolgeci Agon :} \ref{sec:valid:generalisation} ; \ref{sec:valid:splits} ; \ref{sec:valid:cv} ; \ref{sec:paired_t_test}
+    \item \textbf{Kolgeci Agon :} \ref{sec:valid:generalisation} ; \ref{sec:valid:splits} ; \ref{sec:valid:cv} ; \ref{sec:paired_t_test} ; \ref{sec:conclusions}
     \item \textbf{Lévy Simon :} \ref{sec:datasets} ; \ref{sec:eda} ; \ref{sec:sensibilite}
     \item \textbf{Maendly Antoine :} 
 \end{itemize}
