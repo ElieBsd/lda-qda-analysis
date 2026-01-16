@@ -14,3 +14,5 @@
 ## Rapport
 
 **Document formel :** [rapport/rapport.pdf](./rapport/rapport.pdf)
+
+Compilation via `latexmk -pdf -pvc -silent rapport.tex`.
