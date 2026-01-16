@@ -1053,8 +1053,9 @@ en apportant des informations sur la stabilité et la qualité probabiliste des 
 \paragraph{La comparaison statistique entre LDA et k-NN} via un \textit{test t apparié} n'a pas permis de mettre en évidence de différence statistiquement significative entre les deux modèles sur le jeu de données \textit{Breast Cancer Wisconsin}. 
 Cela suggère que, dans ce contexte, le choix du modèle peut être guidé par des considérations pratiques telles que la simplicité, l'interprétabilité ou le coût computationnel, plutôt que par la seule performance brute.
 
-\paragraph{En conclusion} ce travail met en évidence l'importance d'adapter le choix du modèle aux caractéristiques des données et au contexte applicatif. 
-Les méthodes d'analyse discriminante constituent des outils efficaces, interprétables et performants lorsque leurs hypothèses sont raisonnablement satisfaites, tandis que des approches plus flexibles comme le k-NN peuvent s'avérer préférables pour des données plus complexes. 
+\paragraph{Perspectives et recommandations} Cette étude met en évidence que les méthodes d'analyse discriminante sont particulièrement adaptées à des jeux de données structurés, de dimension modérée, et dont les distributions se rapprochent des hypothèses gaussiennes, comme dans le cas du diagnostic médical. 
+En revanche, pour des données complexes, fortement non-linéaires ou non-gaussiennes, telles que celles issues du \textit{MAGIC Gamma Telescope}, des approches plus flexibles ou non paramétriques apparaissent plus appropriées. 
+Ainsi, le choix d'un classifieur ne doit pas être automatique mais guidé par l'analyse de la structure statistique des données et par un compromis raisonné entre biais et variance.
 
 Ce projet a également permis de consolider une compréhension approfondie des mécanismes statistiques à la base de ces méthodes, ainsi que des bonnes pratiques expérimentales en apprentissage supervisé.
 
