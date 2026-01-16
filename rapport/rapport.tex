@@ -726,9 +726,9 @@ Les résultats obtenus avec notre implémentation de l’analyse discriminante l
 
 
 
-%jsp si on va tracer des graphiques pour k-NN, si oui alors on pourra mettre cette section en dessous de la comparaison avec k-NN
 \subsubsection{Visualisation des Frontières de Décision}
-La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de géométrie entre les deux classifieurs. On observe clairement la linéarité de la frontière LDA (gauche) par rapport à la flexibilité ellipsoïdale de la QDA (droite).
+
+Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d’analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l’inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d’orientations distinctes, ainsi qu’à des frontières de décision non linéaires.
 
 \begin{figure}[H]
     \centering
@@ -785,8 +785,6 @@ La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de 
     \caption{Comparaison des frontières de décision obtenues avec LDA et QDA sur différents jeux de données.}
     \label{fig:decision_boundaries}
 \end{figure}
-
-Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d’analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l’inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d’orientations distinctes, ainsi qu’à des frontières de décision non linéaires.
 
 
 
