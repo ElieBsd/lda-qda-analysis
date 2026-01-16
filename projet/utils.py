@@ -139,19 +139,22 @@ def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_sta
         recalls.append(recall)
         f1_scores.append(f1)
         
-        print(f"Fold {fold_idx+1} : Accuracy = {acc:.2%} | F1 = {f1:.2%}")
+        print(f"Fold {fold_idx+1} : Accuracy = {acc:.2%} | Precision = {prec:.2%} | Recall = {recall:.2%} | F1 = {f1:.2%}")
 
     mean_acc = np.mean(accuracies)
     std_acc = np.std(accuracies)
     mean_prec = np.mean(precisions)
+    std_prec = np.std(precisions)
     mean_rec = np.mean(recalls)
+    std_rec = np.std(recalls)
     mean_f1 = np.mean(f1_scores)
+    std_f1 = np.std(f1_scores)
     
-    print(f"--- Résultats Moyens {model_class.__name__} ({dataset_name}) ---")
+    print(f"\n--- Résultats Moyens {model_class.__name__} ({dataset_name}) ---")
     print(f"Accuracy : {mean_acc:.2%} (+/- {std_acc:.2%})")
-    print(f"Precision : {mean_prec:.2%}")
-    print(f"Recall : {mean_rec:.2%}")
-    print(f"F1 Score : {mean_f1:.2%}")
+    print(f"Precision : {mean_prec:.2%} (+/- {std_prec:.2%})")
+    print(f"Recall : {mean_rec:.2%} (+/- {std_rec:.2%})")
+    print(f"F1 Score : {mean_f1:.2%} (+/- {std_f1:.2%})")
     
     return {
         "mean_accuracy": mean_acc,
