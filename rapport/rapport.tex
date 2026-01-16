@@ -632,8 +632,27 @@ Pour le dataset \textbf{MAGIC Gamma Telescope}, la QDA offre des résultats trè
 
 \subsubsection{Analyse des résultats : k-Nearest Neighbors (k-NN)}
 
-\textit{TODO}
-% TODO: analyse des résultats k-NN
+Dans cette analyse, nous avons utilisé le classifieur de référence k-Nearest Neighbors (k-NN) tel qu’implémenté dans la librairie Scikit-learn. Contrairement aux modèles génératifs tels que LDA et QDA, le classifieur k-NN repose sur un hyperparamètre essentiel, k, correspondant au nombre de voisins pris en compte pour la classification d’un échantillon. Le choix de ce paramètre est déterminant pour les performances du modèle. Ainsi, une recherche itérative a été effectuée sur plusieurs valeurs de k, et la valeur optimale a été sélectionnée en maximisant la métrique du rappel. Ce choix est motivé par le contexte applicatif des jeux de données étudiés, pour lesquels la détection d’un maximum de vrais positifs est considérée comme prioritaire.
+
+
+Jeu de données Breast Cancer Diagnostic
+
+Pour le jeu de données Breast Cancer Diagnostic, le classifieur k-NN présente globalement de très bonnes performances sur l’ensemble de test, comparables à celles des modèles LDA et QDA. En particulier, pour k=3, le modèle atteint une précision de 100\% et un rappel supérieur à celui de LDA (94.87\%), traduisant une amélioration dans la détection des cas positifs. Ces résultats indiquent que le modèle k-NN est fiable sur ce jeu de données et permet d’augmenter le taux de vrais positifs tout en maintenant une forte précision. Néanmoins, malgré ces performances, le modèle QDA demeure légèrement préférable dans ce contexte, puisqu’il obtient un rappel encore plus élevé sur l’ensemble de test.
+
+Jeu de données MAGIC Gamma Telescope
+
+Sur le jeu de données MAGIC Gamma Telescope, le classifieur k-NN surpasse nettement les modèles LDA et QDA sur l’ensemble des métriques évaluées. En particulier, l’accuracy augmente d’environ 5.4\% par rapport aux modèles discriminants, tandis que le rappel progresse d’environ 6\% par rapport à LDA et de plus de 2\% par rapport à QDA. Cette amélioration est significativement plus marquée que celle observée sur le jeu de données Breast Cancer Diagnostic. Alors que QDA présentait des performances proches de k-NN sur le premier jeu de données, il se rapproche ici davantage de LDA en termes de résultats. Ces observations suggèrent que la séparation entre les classes dans le jeu de données MAGIC Gamma Telescope n’est pas adaptée aux hypothèses de linéarité et de normalité sous-jacentes à LDA et QDA. Le chevauchement important entre les classes pénalise ces modèles, tandis que la nature non paramétrique de k-NN lui permet de mieux s’adapter à la structure complexe des données et d’en tirer parti.
+
+\subsubsection{Comparaison des modèles}
+
+\paragraph{LDA vs QDA}
+La comparaison entre l'Analyse Discriminante Linéaire et Quadratique met en évidence l'impact de l'hypothèse d'homoscédasticité (matrices de covariance communes).
+
+Sur le jeu de données \textbf{Breast Cancer}, la QDA surpasse la LDA (F1-score de 97.50\% contre 94.59\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, trop rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA excelle (Rappel parfait).
+
+Sur le jeu de données \textbf{MAGIC Telescope}, les deux modèles affichent des performances comparables (F1-score autour de 84-85\%). Cela indique que la structure sous-jacente des données ne bénéficie pas significativement de la flexibilité supplémentaire de la QDA. L'augmentation de la variance du modèle QDA (plus de paramètres à estimer) n'est pas compensée par une réduction suffisante du biais, rendant la LDA tout aussi pertinente et plus parcimonieuse pour ce problème spécifique.
+
+\subsubsection{Analyse des résultats avec la validation croisée}
 
 % TABLEAU RESULTAT cv CANCER
 \begin{table}[H]
@@ -667,56 +686,11 @@ k-NN ($k=65$) & 82.55 & 80.45 & 96.70 & 87.83 \\
 \label{tab:results_telescope}
 \end{table}
 
-\subsubsection{Comparaison des modèles}
+En considérant les performances moyennes issues de la validation croisée, nous obtenons une estimation plus fiable des capacités de généralisation ainsi que de la stabilité des différents modèles, en comparaison avec le classifieur de référence k-NN. Ces résultats confirment les observations réalisées sur l’ensemble de test. Pour le jeu de données Breast Cancer Diagnostic, les trois modèles présentent des performances globalement similaires, le classifieur k-NN étant légèrement supérieur en termes d’accuracy, précision et de F1-score, à l’exception du rappel pour lequel le modèle QDA obtient les meilleurs résultats. Ce jeu de données est de taille relativement modeste et présente une structure bien définie, avec des distributions de variables proches de la normalité et un niveau de bruit limité. Dans ce contexte, les hypothèses statistiques sous-jacentes aux méthodes d’analyse discriminante linéaire et quadratique, en particulier la modélisation gaussienne des classes, sont globalement satisfaites. Ceci explique la stabilité et les bonnes performances observées pour les modèles LDA et QDA, tant sur l’ensemble de test que lors de la validation croisée.
 
-\paragraph{LDA vs QDA}
-La comparaison entre l'Analyse Discriminante Linéaire et Quadratique met en évidence l'impact de l'hypothèse d'homoscédasticité (matrices de covariance communes).
+Le jeu de données MAGIC Gamma Telescope présente une structure plus complexe et plus bruitée, avec des distributions des variables s’écartant significativement de l’hypothèse de normalité et des frontières de décision non linéaires. Dans ce contexte, les modèles LDA et QDA, fondés sur des hypothèses statistiques restrictives, montrent des performances limitées entre les différentes partitions de la validation croisée. À l’inverse, la méthode k-NN, de nature non paramétrique, ne repose sur aucune hypothèse de distribution et s’adapte plus efficacement à la complexité intrinsèque des données, ce qui explique ses performances supérieures, en particulier pour des valeurs élevées de k, caractérisées par un rappel et un F1-score moyens plus élevés.
 
-Sur le jeu de données \textbf{Breast Cancer}, la QDA surpasse la LDA (F1-score de 97.50\% contre 94.59\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, trop rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA excelle (Rappel parfait).
-
-Sur le jeu de données \textbf{MAGIC Telescope}, les deux modèles affichent des performances comparables (F1-score autour de 84-85\%). Cela indique que la structure sous-jacente des données ne bénéficie pas significativement de la flexibilité supplémentaire de la QDA. L'augmentation de la variance du modèle QDA (plus de paramètres à estimer) n'est pas compensée par une réduction suffisante du biais, rendant la LDA tout aussi pertinente et plus parcimonieuse pour ce problème spécifique.
-
-%jsp si on va tracer des graphiques pour k-NN, si oui alors on pourra mettre cette section en dessous de la comparaison avec k-NN
-\subsubsection{Visualisation des Frontières de Décision}
-La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de géométrie entre les deux classifieurs. On observe clairement la linéarité de la frontière LDA (gauche) par rapport à la flexibilité ellipsoïdale de la QDA (droite).
-
-\begin{figure}[H]
-    \centering
-    % Ligne 1 : Breast Cancer
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Linéaire_LDA_Breast_Cancer_Train.png}
-        \caption{LDA - Breast Cancer}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Quadratique_QDA_Breast_Cancer_Train.png}
-        \caption{QDA - Breast Cancer}
-    \end{subfigure}
-    
-    \vspace{0.5cm} % Espacement vertical entre les lignes
-    
-    % Ligne 2 : Telescope
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Linéaire_LDA_Magic_Telescope_Train.png}
-        \caption{LDA - MAGIC Telescope}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Quadratique_QDA_Magic_Telescope_Train.png}
-        \caption{QDA - MAGIC Telescope}
-    \end{subfigure}
-    
-    \caption{Comparaison des frontières de décision LDA (gauche) et QDA (droite) projetées sur les deux premiers axes discriminants.}
-    \label{fig:decision_boundaries}
-\end{figure}
-
-\paragraph{Comparaison avec k-NN}
-\textit{TODO}
-% TODO: comparaison LDA/QDA vs k-NN
+\subsubsection{Comparaison entre l'implémentation ScitKit et notre implémentation}
 
 % TABLEAU RESULTAT cv CANCER
 \begin{table}[H]
@@ -727,18 +701,95 @@ La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de 
 \midrule
 LDAfromScratch & 96.49 & 100.00 & 89.74 & 94.59 \\
 LDASciKit & 96.49 & 100.00 & 89.74 & 94.59 \\
-LDAfromScratch & 77.71 & 77.99 & 90.65 & 83.84 \\
-LDASciKit & 77.68 & 77.98 & 90.61 & 83.82 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
 \label{tab:results_cancer}
 \end{table}
 
+% TABLEAU RESULTAT cv CANCER
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
+\midrule
+LDAfromScratch & 77.71 & 77.99 & 90.65 & 83.84 \\
+LDASciKit & 77.68 & 77.98 & 90.61 & 83.82 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
+\label{tab:results_cancer}
+\end{table}
+
 Les résultats obtenus avec notre implémentation de l’analyse discriminante linéaire sont quasiment identiques à ceux fournis par l’implémentation de référence de la librairie scikit-learn. Les légers écarts observés entre notre implémentation de LDA et celle de scikit-learn s’expliquent principalement par des différences de résolution numérique. Notre implémentation repose sur une inversion explicite de la matrice de covariance, accompagnée d’une régularisation additive, tandis que scikit-learn utilise une décomposition en valeurs singulières plus stable numériquement. Ces différences entraînent de faibles variations dues aux erreurs d’arrondi, sans impact significatif sur les performances globales, ce qui confirme la validité de notre implémentation.
 
 
+
+%jsp si on va tracer des graphiques pour k-NN, si oui alors on pourra mettre cette section en dessous de la comparaison avec k-NN
+\subsubsection{Visualisation des Frontières de Décision}
+La Figure \ref{fig:decision_boundaries} illustre la différence fondamentale de géométrie entre les deux classifieurs. On observe clairement la linéarité de la frontière LDA (gauche) par rapport à la flexibilité ellipsoïdale de la QDA (droite).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Cancer_radius_vs_texture.png}
+    \caption{Frontière de décision obtenue avec LDA sur le jeu de données MAGIC Gamma Telescope.}
+    \label{fig:lda_magic}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Cancer_perimeter_vs_smoothness.png}
+        \caption{QDA — Breast Cancer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Cancer_radius_vs_texture.png}
+        \caption{LDA — MAGIC Telescope}
+    \end{subfigure}
+
+    \caption{Comparaison des frontières de décision obtenues avec LDA et QDA sur différents jeux de données.}
+    \label{fig:decision_boundaries}
+\end{figure}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Telescope_fAsym_vs_fDist.png}
+    \caption{Frontière de décision obtenue avec LDA sur le jeu de données MAGIC Gamma Telescope.}
+    \label{fig:lda_magic}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Telescope_fLength_vs_fWidth.png}
+        \caption{QDA — Breast Cancer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Telescope_fSize_vs_fConc1.png}
+        \caption{LDA — MAGIC Telescope}
+    \end{subfigure}
+
+    \caption{Comparaison des frontières de décision obtenues avec LDA et QDA sur différents jeux de données.}
+    \label{fig:decision_boundaries}
+\end{figure}
+
 Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d’analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l’inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d’orientations distinctes, ainsi qu’à des frontières de décision non linéaires.
+
+
+
 
 % --- 3.3 ---
 \subsection{Analyse de sensibilité}
