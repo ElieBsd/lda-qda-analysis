@@ -9,8 +9,11 @@ from lda import LDA
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.inspection import DecisionBoundaryDisplay
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from metrics import Metrics
+
+from scipy.stats import ttest_rel
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -570,3 +573,79 @@ def plot_decision_boundary(estimator, title, X, y, ax):
     ax.spines["left"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.set(xticks=[], yticks=[])
+
+def compare_models_statistical_test(X, y, dataset_name, seeds=[0, 1, 2, 3, 4], test_size=0.2, k_neighbors=5):
+    """
+    Compare statistiquement les performances de LDA et k-NN
+    à l'aide de plusieurs splits train/test et d'un test t apparié.
+
+    Args:
+        X (pd.DataFrame ou np.ndarray): Features
+        y (pd.Series ou np.ndarray): Labels
+        dataset_name (str): Nom du jeu de données
+        seeds (list): Liste des seeds aléatoires
+        test_size (float): Proportion du jeu de test
+        k_neighbors (int): Nombre de voisins pour k-NN
+
+    Returns:
+        dict: Résultats contenant les F1-scores et le test statistique
+    """
+    f1_lda = []
+    f1_knn = []
+
+    print(f"\n=== Comparaison statistique LDA vs k-NN ({dataset_name}) ===")
+
+    for seed in seeds:
+        print(f"\n--- Seed = {seed} ---")
+
+        # Split stratifié
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y,
+            test_size=test_size,
+            stratify=y,
+            random_state=seed
+        )
+
+        # Standardisation (fit sur train uniquement)
+        scaler = StandardScaler()
+        X_train_scaled = scaler.fit_transform(X_train)
+        X_test_scaled = scaler.transform(X_test)
+
+        # LDA
+        lda = LDA()
+        lda.fit(X_train_scaled, y_train)
+        preds_lda = lda.predict(X_test_scaled)
+        m_lda = Metrics(y_test, preds_lda)
+        f1_lda.append(m_lda.F1_score())
+
+        # k-NN
+        knn = KNeighborsClassifier(n_neighbors=k_neighbors)
+        knn.fit(X_train_scaled, y_train)
+        preds_knn = knn.predict(X_test_scaled)
+        m_knn = Metrics(y_test, preds_knn)
+        f1_knn.append(m_knn.F1_score())
+
+        print(f"LDA  F1-score : {f1_lda[-1]:.3f}")
+        print(f"k-NN F1-score : {f1_knn[-1]:.3f}")
+
+    # Test statistique (t-test apparié) de la lib scipy.stats
+    t_stat, p_value = ttest_rel(f1_lda, f1_knn)
+
+    print("\n=== TEST STATISTIQUE (t-test apparié) ===")
+    print(f"t-statistic = {t_stat:.4f}")
+    print(f"p-value = {p_value:.4f}")
+
+    if p_value < 0.05:
+        print("Différence statistiquement significative (p < 0.05)")
+    else:
+        print("Pas de différence statistiquement significative (p >= 0.05)")
+
+    return {
+        "seeds": seeds,
+        "f1_lda": f1_lda,
+        "f1_knn": f1_knn,
+        "mean_f1_lda": np.mean(f1_lda),
+        "mean_f1_knn": np.mean(f1_knn),
+        "t_statistic": t_stat,
+        "p_value": p_value
+    }
