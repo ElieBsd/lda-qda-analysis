@@ -421,7 +421,7 @@ Ce pseudo-code met bien en évidence la différence de coût computationnel : co
 % --- 2.4.5 ---
 \subsubsection{Classifieur k-NN}
 \label{sec:knn}
-Dans cette analyse, nous avons utilisé le classifieur de référence k-Nearest Neighbors (k-NN) tel qu’implémenté dans la librairie Scikit-learn. Contrairement aux modèles LDA et QDA, le classifieur k-NN repose sur un hyperparamètre essentiel, k, correspondant au nombre de voisins pris en compte pour la classification d’un échantillon. Le choix de ce paramètre est déterminant pour les performances du modèle. Ainsi, une recherche itérative a été effectuée sur plusieurs valeurs de k, et la valeur optimale a été sélectionnée en maximisant la métrique du rappel. Ce choix est motivé par le contexte applicatif des jeux de données étudiés, pour lesquels la détection d’un maximum de vrais positifs est considérée comme prioritaire.
+Dans cette analyse, nous avons utilisé le classifieur de référence k-Nearest Neighbors (k-NN) tel qu’implémenté dans la librairie Scikit-learn~\cite{scikit_learn_knn}. Contrairement aux modèles LDA et QDA, le classifieur k-NN repose sur un hyperparamètre essentiel, k, correspondant au nombre de voisins pris en compte pour la classification d’un échantillon. Le choix de ce paramètre est déterminant pour les performances du modèle. Ainsi, une recherche itérative a été effectuée sur plusieurs valeurs de k, et la valeur optimale a été sélectionnée en maximisant la métrique du rappel. Ce choix est motivé par le contexte applicatif des jeux de données étudiés, pour lesquels la détection d’un maximum de vrais positifs est considérée comme prioritaire.
 
 
 % --- 2.5 ---
@@ -720,7 +720,7 @@ Les résultats obtenus avec notre implémentation de l'analyse discriminante lin
 
 \subsubsection{Visualisation des Frontières de Décision}
 \label{sec:decision_boundary}
-Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d'analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l'inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d'orientations distinctes, ainsi qu'à des frontières de décision non linéaires.
+L’implémentation est inspirée de la documentation scikit-learn~\cite{scikit_learn_lda_qda_example}. Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d'analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l'inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d'orientations distinctes, ainsi qu'à des frontières de décision non linéaires.
 
 \paragraph{Dataset 1 :}Breast Cancer Wisconsin (Diagnostic)
 
@@ -1097,6 +1097,20 @@ Kim, T. K. (2015).
 \textit{T test as a parametric statistic}.
 PMCID 4667138, PubMed Central (NIH).
 \url{https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4667138/}
+
+\bibitem{scikit_learn_knn}
+Scikit-learn developers (2025).
+\textit{sklearn.neighbors.KNeighborsClassifier}.
+Scikit-learn documentation — API reference.
+\url{https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html}
+
+
+\bibitem{scikit_learn_lda_qda_example}
+Scikit-learn developers (2025).
+\textit{Linear and Quadratic Discriminant Analysis with covariance ellipsoid}.
+Scikit-learn documentation — Auto Examples.
+\url{https://scikit-learn.org/stable/auto_examples/classification/plot_lda_qda.html}
+
 
 \end{thebibliography}
 
