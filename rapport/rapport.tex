@@ -421,7 +421,7 @@ Ce pseudo-code met bien en évidence la différence de coût computationnel : co
 % --- 2.4.5 ---
 \subsubsection{Classifieur k-NN}
 \label{sec:knn}
-Dans cette analyse, nous avons utilisé le classifieur de référence k-Nearest Neighbors (k-NN) tel qu’implémenté dans la librairie Scikit-learn~\cite{scikit_learn_knn}. Contrairement aux modèles LDA et QDA, le classifieur k-NN repose sur un hyperparamètre essentiel, k, correspondant au nombre de voisins pris en compte pour la classification d’un échantillon. Le choix de ce paramètre est déterminant pour les performances du modèle. Ainsi, une recherche itérative a été effectuée sur plusieurs valeurs de k, et la valeur optimale a été sélectionnée en maximisant la métrique du rappel. Ce choix est motivé par le contexte applicatif des jeux de données étudiés, pour lesquels la détection d’un maximum de vrais positifs est considérée comme prioritaire.
+Dans cette analyse, nous avons utilisé le classifieur de référence k-Nearest Neighbors (k-NN) tel qu'implémenté dans la librairie Scikit-learn~\cite{scikit_learn_knn}. Contrairement aux modèles LDA et QDA, le classifieur k-NN repose sur un hyperparamètre essentiel, k, correspondant au nombre de voisins pris en compte pour la classification d'un échantillon. Le choix de ce paramètre est déterminant pour les performances du modèle. Ainsi, une recherche itérative a été effectuée sur plusieurs valeurs de k, et la valeur optimale a été sélectionnée en maximisant la métrique du rappel. Ce choix est motivé par le contexte applicatif des jeux de données étudiés, pour lesquels la détection d'un maximum de vrais positifs est considérée comme prioritaire.
 
 
 % --- 2.5 ---
@@ -720,7 +720,7 @@ Les résultats obtenus avec notre implémentation de l'analyse discriminante lin
 
 \subsubsection{Visualisation des Frontières de Décision}
 \label{sec:decision_boundary}
-L’implémentation est inspirée de la documentation scikit-learn~\cite{scikit_learn_lda_qda_example}. Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d'analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l'inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d'orientations distinctes, ainsi qu'à des frontières de décision non linéaires.
+L'implémentation est inspirée de la documentation scikit-learn~\cite{scikit_learn_lda_qda_example}. Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d'analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l'inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d'orientations distinctes, ainsi qu'à des frontières de décision non linéaires.
 
 \paragraph{Dataset 1 :}Breast Cancer Wisconsin (Diagnostic)
 
@@ -732,7 +732,7 @@ L’implémentation est inspirée de la documentation scikit-learn~\cite{scikit_
 \end{figure}
 
 
-On observe que, sur l’ensemble d’entraînement, QDA ajuste plus finement la séparation entre les classes, tandis que sur l’ensemble de test, cette flexibilité supplémentaire peut entraîner une légère sensibilité aux points proches de la frontière. Ces visualisations mettent en évidence le compromis biais–variance entre LDA, plus contraint mais stable, et QDA, plus flexible mais potentiellement plus sensible aux variations locales des données.
+On observe que, sur l'ensemble d'entraînement, QDA ajuste plus finement la séparation entre les classes, tandis que sur l'ensemble de test, cette flexibilité supplémentaire peut entraîner une légère sensibilité aux points proches de la frontière. Ces visualisations mettent en évidence le compromis biais–variance entre LDA, plus contraint mais stable, et QDA, plus flexible mais potentiellement plus sensible aux variations locales des données.
 
 \begin{table}[H]
 \centering
@@ -780,7 +780,7 @@ QDA & 83.33 & 77.78 & 71.79 & 74.67 \\
     \label{fig:lda_magic}
 \end{figure}
 
-Pour ce jeu de données, les frontières de décision obtenues apparaissent moins stables et plus sensibles aux variations entre l’ensemble d’entraînement et l’ensemble de test. La distribution des classes présente un chevauchement important et une structure moins régulière, ce qui complique la séparation des données dans l’espace considéré
+Pour ce jeu de données, les frontières de décision obtenues apparaissent moins stables et plus sensibles aux variations entre l'ensemble d'entraînement et l'ensemble de test. La distribution des classes présente un chevauchement important et une structure moins régulière, ce qui complique la séparation des données dans l'espace considéré
 
 \begin{table}[H]
 \centering
@@ -796,7 +796,7 @@ QDA & 68.01 & 68.50 & 92.30 & 78.64 \\
 \label{tab:}
 \end{table}
 
-Pour ce jeu de données, les résultats montrent de manière cohérente que le modèle LDA obtient systématiquement un rappel plus élevé que QDA, tandis que ce dernier présente une précision et une accuracy légèrement supérieures. Cette tendance s’explique par la structure sous-jacente des données, caractérisée par un chevauchement important entre les classes et une séparation peu régulière dans l’espace des caractéristiques considérées. La frontière de décision linéaire imposée par LDA conduit à une région de décision plus permissive pour la classe positive, favorisant la détection d’un plus grand nombre de vrais positifs, au prix d’une augmentation des faux positifs. À l’inverse, la frontière plus flexible et localement ajustée de QDA permet une classification plus précise, mais entraîne une perte de rappel en excluant certaines instances positives situées dans les zones de recouvrement. Ainsi, QDA réalise un ajustement plus conservateur, privilégiant la précision et l’accuracy, tandis que LDA adopte une stratégie plus sensible, mieux adaptée lorsque la priorité est donnée à la maximisation du rappel.
+Pour ce jeu de données, les résultats montrent de manière cohérente que le modèle LDA obtient systématiquement un rappel plus élevé que QDA, tandis que ce dernier présente une précision et une accuracy légèrement supérieures. Cette tendance s'explique par la structure sous-jacente des données, caractérisée par un chevauchement important entre les classes et une séparation peu régulière dans l'espace des caractéristiques considérées. La frontière de décision linéaire imposée par LDA conduit à une région de décision plus permissive pour la classe positive, favorisant la détection d'un plus grand nombre de vrais positifs, au prix d'une augmentation des faux positifs. À l'inverse, la frontière plus flexible et localement ajustée de QDA permet une classification plus précise, mais entraîne une perte de rappel en excluant certaines instances positives situées dans les zones de recouvrement. Ainsi, QDA réalise un ajustement plus conservateur, privilégiant la précision et l'accuracy, tandis que LDA adopte une stratégie plus sensible, mieux adaptée lorsque la priorité est donnée à la maximisation du rappel.
 
 \begin{figure}[H]
     \centering
@@ -993,10 +993,27 @@ Le phénomène est particulièrement marqué pour le dataset Breast Cancer, où 
 
 
 
-% --- 3.4 ---
+% --- 3.5 ---
 \subsection{Limitations}
 \label{sec:limit}
-% TODO : Discuter des hypothèses blabla
+
+Bien que l'Analyse Discriminante ait montré de bonnes performances, notamment sur le diagnostic médical, elle repose sur des hypothèses statistiques fortes qui limitent son applicabilité à des données réelles complexes.
+
+\paragraph{Hypothèse de normalité.}
+Les modèles LDA et QDA supposent que les données conditionnelles à chaque classe suivent une loi Normale Multivariée. 
+Or, l'analyse exploratoire a mis en évidence des distributions asymétriques et non-gaussiennes, en particulier pour le jeu de données \textit{MAGIC Gamma Telescope} (cf. Section \ref{sec:eda}). 
+Cette violation contribue à expliquer les performances plus limitées observées sur ce dataset.
+
+\paragraph{Rigidité du modèle LDA.}
+La contrainte d'homoscédasticité ($\Sigma_k = \Sigma$) impose une frontière de décision linéaire. 
+Comme observé dans l'analyse de sensibilité (Figure \ref{fig:learning_curves}), cette rigidité entraîne un biais élevé sur le jeu de données \textit{MAGIC}, empêchant la LDA de capturer la complexité intrinsèque des classes, même lorsque le volume de données augmente.
+
+\paragraph{Complexité et sur-apprentissage (QDA).}
+La QDA, plus flexible, nécessite l'estimation d'une matrice de covariance par classe. 
+Sur des jeux de données de dimension élevée et de taille modérée, comme \textit{Breast Cancer}, cette richesse paramétrique peut conduire à une instabilité des estimations et à un risque accru de sur-apprentissage (confirmé par la log-vraisemblance en Section \ref{sec:valid:generalisation}).
+
+\paragraph{Sensibilité aux valeurs extrêmes.}
+Enfin, les estimateurs du maximum de vraisemblance utilisés (moyennes et covariances empiriques) sont sensibles aux valeurs aberrantes, ce qui peut perturber l'estimation des densités de probabilité et déplacer la frontière de décision.
 
 
 
