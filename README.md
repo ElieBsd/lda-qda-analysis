@@ -13,7 +13,7 @@ Projet réalisé dans le cadre d’un enseignement universitaire.
 
 ---
 
-## Rapport
+## [Rapport](./rapport/rapport.pdf)
 
 **Document formel :** [rapport/rapport.pdf](./rapport/rapport.pdf)
 
@@ -24,7 +24,7 @@ Projet réalisé dans le cadre d’un enseignement universitaire.
 
 ---
 
-## Notebook d'Analyse
+## [Notebook d'Analyse]((./projet/notebook_analysis.ipynb))
 
 **Analyses et résultats :** [projet/notebook_analysis.ipynb](./projet/notebook_analysis.ipynb)
 
