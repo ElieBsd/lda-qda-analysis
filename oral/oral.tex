@@ -1,6 +1,6 @@
 \documentclass[aspectratio=169, 11pt]{beamer}
 
-% Configuration du thème (Style S1)
+% Configuration du thème 
 \usetheme{Madrid}
 \usecolortheme{seahorse}
 
@@ -8,7 +8,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{amsmath, amssymb, amsfonts, bm} 
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multicol}
@@ -17,17 +17,128 @@
 % Méta-données
 \title{Analyse Discriminante Linéaire et Quadratique}
 \subtitle{Intelligence Artificielle}
-\author{Bussod Elie, Dosh Daniel, Kolgeci Agon, Lévy Simon, Maendly Antoine}
+\author{Groupe J}
 \date{28 Janvier 2026}
 
 % Configuration pour aérer les listes
 \setbeamertemplate{itemize items}[circle]
 \setbeamertemplate{itemize/enumerate body begin}{\setlength{\leftmargini}{1.5em}}
+\setbeamertemplate{navigation symbols}{} 
 
 \begin{document}
 
 \begin{frame}
     \titlepage
+\end{frame}
+
+\begin{frame}
+avant
+\end{frame}
+
+% SLIDE X : Cadre Théorique et LDA
+\begin{frame}{Formalisation Mathématique : De Bayes à la LDA}
+
+
+    {\color{beamer@blendedblue}\textbf{\large Hypothèses Fondamentales (Cadre Probabiliste)}}
+    \vspace{0.2cm} 
+    
+    On cherche à maximiser la probabilité a posteriori $P(G=k|X=x)$ via le théorème de Bayes, avec des densités $f_k(x)$ \textbf{Gaussiennes Multivariées} :
+    
+    \vspace{-0.2cm} 
+    \[
+        f_k(x) = \frac{1}{(2\pi)^{p/2}|\Sigma_k|^{1/2}} e^{-\frac{1}{2}(x-\mu_k)^T\Sigma_k^{-1}(x-\mu_k)}
+    \]
+    
+    \vspace{0.1cm} 
+
+    \begin{alertblock}{La LDA : Hypothèse d'Homoscédasticité ($\Sigma_k = \Sigma$)}
+        On suppose que toutes les classes partagent la \textbf{même matrice de covariance}.
+        La fonction discriminante devient \textbf{linéaire} en $x$ :
+        \[
+            \delta_k^{LDA}(x) = \underbrace{x^T \Sigma^{-1} \mu_k}_{\text{Terme linéaire}} - \underbrace{\frac{1}{2}\mu_k^T \Sigma^{-1} \mu_k + \log \pi_k}_{\text{Terme constant}}
+        \]
+        \textbf{Conséquence :} Les frontières de décision sont des hyperplans.
+    \end{alertblock}
+\end{frame}
+
+% SLIDE X+1 : QDA et Estimation des Paramètres
+\begin{frame}{Généralisation QDA et Estimation (MLE)}
+    \begin{block}{La QDA : Hypothèse d'Hétéroscédasticité ($\Sigma_k \neq \Sigma_l$)}
+        Chaque classe possède sa propre matrice de covariance $\Sigma_k$.
+        La fonction discriminante devient \textbf{quadratique} :
+        \[
+            \delta_k^{QDA}(x) = \underbrace{-\frac{1}{2}\log|\Sigma_k|}_{\text{Pénalité volume}} - \underbrace{\frac{1}{2}(x-\mu_k)^T \Sigma_k^{-1} (x-\mu_k)}_{\text{Distance de Mahalanobis}} + \log \pi_k
+        \]
+        \textbf{Conséquence :} Frontières courbes (ellipsoïdes, paraboles).
+    \end{block}
+
+    \vspace{0.3cm}
+    
+    \textbf{Estimation des Paramètres :}
+    \begin{itemize}
+        \item \textbf{Priors et Moyennes :} $\hat{\pi}_k = N_k/N$ \quad et \quad $\hat{\mu}_k = \frac{1}{N_k} \sum_{x_i \in G_k} x_i$
+        \item \textbf{Covariances (Différence clé) :}
+        \begin{itemize}
+            \item \textbf{QDA :} $\hat{\Sigma}_k = \frac{1}{N_k - 1} \sum_{x_i \in G_k} (x_i - \hat{\mu}_k)(x_i - \hat{\mu}_k)^T$
+            \item \textbf{LDA :} $\hat{\Sigma} = \sum_{k=1}^K \frac{N_k - 1}{N - K} \hat{\Sigma}_k$ \quad (Moyenne pondérée des covariances)
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% SLIDE X+2 : Stratégie d'Implémentation
+% --- SLIDE 3 : Stratégie d'Implémentation ---
+\begin{frame}{Implémentation (Structure Commune)}
+    \footnotesize % 1. Police légèrement réduite pour tout faire rentrer
+    
+    % Note : J'ai retiré le texte d'intro ici. Dis-le à l'oral :
+    % "Nous avons utilisé NumPy pour vectoriser ces opérations..."
+
+    \begin{columns}[T] % 'T' aligne le contenu vers le haut
+        % Colonne 1 : Entraînement
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\textbf{1. Phase d'Entraînement (\texttt{fit})}}
+                Pour chaque classe $k$ :
+                \begin{itemize} 
+                    \setlength\itemsep{0pt} \setlength\parskip{0pt} % Compression verticale
+                    \item Calcul des Priors $\hat{\pi}_k = N_k/N$
+                    \item Calcul des Moyennes $\hat{\mu}_k$
+                    \item Calcul des Covariances $\hat{\Sigma}_k$
+                \end{itemize}
+                
+                \vspace{0.1cm}
+                \textbf{Distinction majeure :}
+                \begin{itemize} 
+                    \setlength\itemsep{0pt} \setlength\parskip{0pt}
+                    \item \textbf{QDA :} On stocke les $K$ matrices $\hat{\Sigma}_k$.
+                    \item \textbf{LDA :} Une matrice unique "pooled" $\hat{\Sigma}_{p}$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        % Colonne 2 : Prédiction
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\textbf{2. Phase de Prédiction (\texttt{predict})}}
+                Pour une nouvelle observation $x$ :
+                \begin{enumerate} 
+                    \setlength\itemsep{2pt} \setlength\parskip{0pt}
+                    \item Inversion matrice covariance ($\Sigma^{-1}$).
+                    \item Calcul \textbf{score discriminant} $\delta_k(x)$.
+                    \item \textbf{Décision :} $\hat{y} = \operatorname{argmax}_k (\delta_k(x))$
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm} % Espace ajusté
+
+    % Le bloc rouge prend toute la largeur en bas
+    \begin{alertblock}{Détail Technique (Stabilité Numérique)}
+        Ajout d'une \textbf{régularisation} ($\Sigma + \epsilon I$) sur la diagonale de la covariance avant inversion pour garantir l'inversibilité (matrices mal conditionnées).
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}
+après
 \end{frame}
 
 \end{document}
