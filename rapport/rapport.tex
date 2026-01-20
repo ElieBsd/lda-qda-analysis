@@ -728,7 +728,7 @@ L'implémentation est inspirée de la documentation scikit-learn~\cite{scikit_le
     \centering
     \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Cancer_radius_vs_texture.png}
     \caption{Frontière de décision obtenue avec les features Radius et Texture.}
-    \label{fig:lda_magic}
+    \label{fig:decision_boundary_cancer_radius_texture}
 \end{figure}
 
 
@@ -745,7 +745,7 @@ QDA & 83.33 & 77.78 & 71.79 & 74.67 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur les données de test avec les features Radius et Texture.}
-\label{tab:}
+\label{tab:tab_Cancer_Radius_texture}
 \end{table}
 
 \begin{figure}[H]
@@ -764,7 +764,7 @@ QDA & 83.33 & 77.78 & 71.79 & 74.67 \\
     \end{subfigure}
 
     \caption{Frontière de décision obtenue avec d'autres features.}
-    \label{fig:decision_boundaries}
+    \label{fig:decision_boundary_cancer_other_feares}
 \end{figure}
 
 
@@ -777,7 +777,7 @@ QDA & 83.33 & 77.78 & 71.79 & 74.67 \\
     \centering
     \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Telescope_fAsym_vs_fDist.png}
     \caption{Frontière de décision obtenue avec les features fAsym et fDist.}
-    \label{fig:lda_magic}
+    \label{fig:decision_boundary_magic_fAsym_fDist}
 \end{figure}
 
 Pour ce jeu de données, les frontières de décision obtenues apparaissent moins stables et plus sensibles aux variations entre l'ensemble d'entraînement et l'ensemble de test. La distribution des classes présente un chevauchement important et une structure moins régulière, ce qui complique la séparation des données dans l'espace considéré
@@ -793,7 +793,7 @@ QDA & 68.01 & 68.50 & 92.30 & 78.64 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur les données de test avec les features fAsym et fDist.}
-\label{tab:}
+\label{tab:tab_Magic_fAsym_fDist}
 \end{table}
 
 Pour ce jeu de données, les résultats montrent de manière cohérente que le modèle LDA obtient systématiquement un rappel plus élevé que QDA, tandis que ce dernier présente une précision et une accuracy légèrement supérieures. Cette tendance s'explique par la structure sous-jacente des données, caractérisée par un chevauchement important entre les classes et une séparation peu régulière dans l'espace des caractéristiques considérées. La frontière de décision linéaire imposée par LDA conduit à une région de décision plus permissive pour la classe positive, favorisant la détection d'un plus grand nombre de vrais positifs, au prix d'une augmentation des faux positifs. À l'inverse, la frontière plus flexible et localement ajustée de QDA permet une classification plus précise, mais entraîne une perte de rappel en excluant certaines instances positives situées dans les zones de recouvrement. Ainsi, QDA réalise un ajustement plus conservateur, privilégiant la précision et l'accuracy, tandis que LDA adopte une stratégie plus sensible, mieux adaptée lorsque la priorité est donnée à la maximisation du rappel.
@@ -814,7 +814,7 @@ Pour ce jeu de données, les résultats montrent de manière cohérente que le m
     \end{subfigure}
 
     \caption{Frontière de décision obtenue avec d'autre features.}
-    \label{fig:decision_boundaries}
+    \label{fig:decision_boundary_magic_other_feares}
 \end{figure}
 
 \begin{table}[H]
