@@ -49,7 +49,7 @@
 
 % --- RÉSUMÉ (ABSTRACT) ---
 \begin{abstract}
-Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin} et \textit{MAGIC Gamma Telescope}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Plus Proches Voisins (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles.
+Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin}~\cite{uci_bc} et \textit{MAGIC Gamma Telescope}~\cite{uci_magic}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Plus Proches Voisins (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles.
 
 \textbf{Mots-clés :} Analyse Discriminante, Apprentissage Supervisé, LDA, QDA, k-NN, Classification.
 \end{abstract}
@@ -63,7 +63,7 @@ Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire
 \section{Introduction}
 \label{sec:intro}
 \subsection{Objectifs du projet}
-L'objectif principal de ce travail est d'étudier en profondeur les mécanismes de l'Analyse Discriminante (LDA et QDA) en tant qu'outils d'apprentissage supervisé pour des données tabulaires. Au-delà de l'utilisation de librairies existantes, ce projet vise à implémenter ces algorithmes mathématiquement pour comprendre l'estimation des paramètres (moyennes, covariances, priors) et le calcul des probabilités a posteriori.
+L'objectif principal de ce travail est d'étudier en profondeur les mécanismes de l'Analyse Discriminante (LDA et QDA) en tant qu'outils d'apprentissage supervisé pour des données tabulaires. Au-delà de l'utilisation de librairies existantes, ce projet vise à implémenter ces algorithmes mathématiquement en se basant sur la théorie statistique classique~\cite{hastie2009} pour comprendre l'estimation des paramètres (moyennes, covariances, priors) et le calcul des probabilités a posteriori.
 
 \subsection{Définition du problème}
 Dans le cadre de l'apprentissage supervisé, nous cherchons à construire une fonction de décision $G(x)$ capable de prédire une étiquette de classe $y \in \{1, \dots, K\}$ à partir d'un vecteur de caractéristiques $x \in \mathbb{R}^p$. 
@@ -90,7 +90,7 @@ Nous appliquons ces méthodes à deux problèmes distincts :
 Pour les deux jeux de données, les fichiers CSV ont été lus à l'aide de la bibliothèque \textit{pandas} \cite{pandas}, en tenant compte de spécifications particulières liées au format (présence de guillemets parasites). Les données ont été extraites par colonne et structurées correctement avant l'analyse. Dans les deux cas, le jeu de données a été divisé aléatoirement en 80\% pour l'entraînement et 20\% pour le test.  La fonction \text{train\_test\_split} de \text{scikit-learn} a été utilisée avec \text{random\_state} = 10 afin de garantir la reproductibilité des résultats.
 
 \paragraph{Dataset 1 : Breast Cancer Wisconsin (Diagnostic)}
-Ce jeu de données comprend $30$ variables continues (réelles) dérivées d'images numérisées. Ces variables sont structurées autour de $10$ caractéristiques fondamentales :
+Ce jeu de données~\cite{uci_bc} comprend $30$ variables continues (réelles) dérivées d'images numérisées. Ces variables sont structurées autour de $10$ caractéristiques fondamentales :
 
 \begin{itemize}
     \item \textit{radius} (rayon), \textit{texture}, \textit{perimeter} (périmètre), \textit{area} (surface) ;
@@ -105,7 +105,7 @@ La variable cible est binaire (M = Maligne, B = Bénigne). Pour les besoins de l
 D'après la documentation officielle du jeu de données, \textbf{aucune valeur manquante} n'est attendue. Cette affirmation a été vérifiée après l'importation des données à l'aide de la méthode \texttt{isnull()}.
 
 \paragraph{Dataset 2 : MAGIC Gamma Telescope}
-Ce jeu de données comprend des mesures physiques (variables continues) pour classer des événements électromagnétiques.
+Ce jeu de données~\cite{uci_magic} comprend des mesures physiques (variables continues) pour classer des événements électromagnétiques.
 
 La variable cible est binaire, distinguant les classes $g$ (\textit{gamma}, signal) et $h$ (\textit{hadron}, bruit de fond). Pour les besoins de la modélisation, cette variable a été transformée en variable numérique selon la règle suivante : 
 $g \rightarrow 1$ et $h \rightarrow 0$.
@@ -260,15 +260,15 @@ Conformément aux directives, nous avons implémenté les algorithmes LDA et QDA
 \subsubsection{Librairies utilisées}
 L'implémentation (au sens large) repose sur les librairies Python suivantes :
 \begin{itemize}
-    \item \textbf{NumPy} : Utilisée pour toutes les opérations d'algèbre linéaire (calcul de moyennes, produits matriciels, inversion de matrices, calcul de déterminants).
+    \item \textbf{NumPy}~\cite{numpy} : Utilisée pour toutes les opérations d'algèbre linéaire (calcul de moyennes, produits matriciels, inversion de matrices, calcul de déterminants).
     \item \textbf{Pandas} : Pour le chargement et la manipulation structurée des données CSV.
-    \item \textbf{Scikit-learn} : Utilisée pour trois fonctions distinctes :
+    \item \textbf{Scikit-learn}~\cite{sklearn} : Utilisée pour trois fonctions distinctes :
     \begin{enumerate}
         \item \textbf{Gestion des données :} Division des jeux d'entraînement et de test (\texttt{train\_test\_split}) et gestion de la validation croisée (\texttt{StratifiedKFold}).
         \item \textbf{Prétraitement :} Standardisation des variables (\texttt{StandardScaler}).
         \item \textbf{Modèles de référence :} Fourniture des implémentations standards de k-NN (\texttt{KNeighborsClassifier}) et de la LDA (\texttt{LinearDiscriminantAnalysis}) afin de valider et comparer les performances de nos implémentations manuelles.
     \end{enumerate}
-    \item \textbf{MatPlotLib} et \textbf{Seaborn} : Utilisées pour la génération des graphiques, la visualisation des données (matrices de corrélation) et le tracé des frontières de décision.
+    \item \textbf{MatPlotLib}~\cite{matplotlib} et \textbf{Seaborn}~\cite{seaborn} : Utilisées pour la génération des graphiques, la visualisation des données (matrices de corrélation) et le tracé des frontières de décision.
     \item \textbf{Pathlib} : Pour une gestion robuste et portable des chemins de fichiers.
 \end{itemize}
 
@@ -886,7 +886,7 @@ ce qui permet d'évaluer plus finement les performances du modèle dans un probl
 \end{table}
 
 Étant donné que les performances des deux modèles sont évaluées sur les mêmes partitions de données, 
-un \textbf{test t apparié} \cite{paired_t_test} a été appliqué afin de comparer les F1-scores obtenus par la LDA et le k-NN. 
+un \textbf{test t apparié} \cite{paired_t_test} de la librairie SciPy \cite{scipy} a été appliqué afin de comparer les F1-scores obtenus par la LDA et le k-NN. 
 Ce test permet de déterminer si la différence moyenne des performances entre les deux modèles est significativement différente de zéro.
 
 Le test statistique conduit aux résultats suivants :
@@ -1062,12 +1062,13 @@ Ce projet a également permis de consolider une compréhension approfondie des m
 
 % --- BIBLIOGRAPHIE ---
 \bibliographystyle{apalike}
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{hastie2009}
 Hastie, T., Tibshirani, R., \& Friedman, J. (2009).
-\textit{The Elements of Statistical Learning: Data Mining, Inference, and Prediction}.
-Springer Science \& Business Media.
+\textit{The Elements of Statistical Learning: Data Mining, Inference, and Prediction} (2\textsuperscript{nd} ed.).
+Springer Series in Statistics. Springer New York.
+\url{https://doi.org/10.1007/978-0-387-84858-7}
 
 \bibitem{marchand2021}
 Marchand-Maillet, S. (2021).
