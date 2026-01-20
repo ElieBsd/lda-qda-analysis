@@ -13,7 +13,7 @@ class LDA:
         self.classes_ = np.unique(y)
         n_samples, n_features = X.shape
         
-        pooled_cov = np.zeros((n_features, n_features))             # Initialisation
+        pooled_cov = np.zeros((n_features, n_features))            
 
         for c in self.classes_:
             X_c = X[y == c]
@@ -22,16 +22,16 @@ class LDA:
             prior = n_c / n_samples
             mean = np.mean(X_c, axis=0)
 
-            cov_c = np.cov(X_c, rowvar=False)                       # Covariance empirique de la classe
-            pooled_cov += (n_c - 1) * cov_c                         # Accumulation pondérée pour la covariance partagée
+            cov_c = np.cov(X_c, rowvar=False) # Covariance empirique de la classe
+            pooled_cov += (n_c - 1) * cov_c # Accumulation pondérée pour la covariance partagée
             self.params[c] = {
                 "prior": prior,
                 "mean": mean
             }
 
         
-        pooled_cov /= (n_samples - len(self.classes_))              # Normalisation (Ajuste la covariance en fonction du nombre d'échantillons)
-        pooled_cov += self.reg_param * np.eye(n_features)                # Régularisation numérique (Ajoute λI pour assurer l'inversibilité)
+        pooled_cov /= (n_samples - len(self.classes_)) # Normalisation (ajuste la covariance en fonction du nombre d'échantillons)
+        pooled_cov += self.reg_param * np.eye(n_features) # Régularisation
 
         self.shared_cov = pooled_cov
         
@@ -47,8 +47,8 @@ class LDA:
         shared_cov = self.shared_cov
         inv_cov = np.linalg.inv(shared_cov)
 
-        term1 = x.T @ inv_cov @ mean                # (x^T Sigma^-1 mu_k)
-        term2 = -1/2 * mean.T @ inv_cov @ mean      # (-0.5 mu_k^T Sigma^-1 mu_k)
+        term1 = x.T @ inv_cov @ mean               
+        term2 = -1/2 * mean.T @ inv_cov @ mean      
         term3 = np.log(prior)
 
         score = term1 + term2 + term3
