@@ -130,7 +130,7 @@ Les \textbf{statistiques descriptives} (moyenne, écart-type, quartiles, minimum
     \item \textbf{Asymétrie :} Les distributions ne sont pas parfaitement symétriques et présentent parfois des valeurs extrêmes.
 \end{itemize}
 
-Ces observations justifient l'application d'une \textbf{standardisation} des variables. Bien que théoriquement optionnelle pour l'analyse discriminante, cette étape s'avérera cruciale pour garantir la stabilité numérique de nos calculs matriciels et pour assurer une comparaison équitable avec le classifieur k-NN (voir Section \ref{sec:pretraitement}).
+Ces observations justifient l'application d'une \textbf{standardisation} des variables. Bien que théoriquement optionnelle pour l'analyse discriminante, cette étape s'avérera cruciale pour garantir la stabilité numérique de nos calculs matriciels et pour assurer une comparaison équitable avec le classifieur k-NN (voir Section \ref{sec:standardisation}).
 
 \paragraph{Déséquilibre des classes}
 La distribution des étiquettes (\textit{labels}) dans l'ensemble d'entraînement montre que la classe bénigne ($0$) est majoritaire (environ $65\,\%$) tandis que la classe maligne ($1$) est minoritaire (environ $35\,\%$). Toutefois, le déséquilibre n'étant pas extrême, le recours à des techniques de rééchantillonnage n'a pas été jugé nécessaire.
@@ -276,7 +276,7 @@ L'implémentation (au sens large) repose sur les librairies Python suivantes :
 
 % --- 2.4.2 ---
 \subsubsection{Prétraitement des Données : Standardisation}
-\label{sec:pretraitement}
+\label{sec:standardisation}
 
 \textbf{Nécessité de la Standardisation :}
 Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$).
@@ -298,6 +298,7 @@ Pour garantir la validité des résultats, nous avons appliqué la stratégie st
 
 \vspace{0.5cm}
 \subsubsection{Gestion de la colinéarité et Stabilisation Numérique}
+\label{sec:regularisation}
 
 L'analyse exploratoire des données, illustrée par la matrice de corrélation (Figure \ref{fig:heatmap_cancer}), met en évidence une \textbf{multicolinéarité sévère} au sein du jeu de données \textit{Breast Cancer}. On observe notamment des corrélations quasi-totales ($\rho \approx 1.0$) entre les variables géométriques telles que le rayon, le périmètre et l'aire.
 
@@ -1090,8 +1091,9 @@ UCI Machine Learning Repository.
 
 \bibitem{pandas}
 McKinney, W. (2010).
-\textit{Data Structures for Statistical Computing in Python}.
-Proceedings of the 9th Python in Science Conference.
+\textit{Data structures for statistical computing in python}.
+Proceedings of the 9th Python in Science Conference, Volume 445.
+\url{https://doi.org/10.5281/zenodo.3509134}
 
 \bibitem{sklearn}
 Pedregosa, F., et al. (2011).
@@ -1153,7 +1155,7 @@ Scikit-learn documentation — Auto Examples.
 \section{Contributions individuelles}
 Conformément aux directives, voici la répartition du travail : 
 \begin{itemize}
-    \item \textbf{Bussod Elie :} \ref{sec:intro} ; \ref{sec:maths} ; \ref{sec:pretraitement} ; \ref{sec:pseudo_qda} ; \ref{sec:analyse_result_lda} ; \ref{sec:analyse_result_qda} ; \ref{sec:comparaison_lda_qda}
+    \item \textbf{Bussod Elie :} \ref{sec:maths} ; \ref{sec:standardisation} ; \ref{sec:regularisation} ; \ref{sec:pseudo_qda} ; \ref{sec:analyse_result_lda} ; \ref{sec:analyse_result_qda} ; \ref{sec:comparaison_lda_qda}
     \item \textbf{Dosh Daniel :} \ref{sec:pseudo_lda} ; \ref{sec:sensibilite} ; \ref{sec:limit}
     \item \textbf{Kolgeci Agon :} \ref{sec:valid:splits} ; \ref{sec:valid:cv} ;\ref{sec:valid:generalisation} ; \ref{sec:paired_t_test} ; \ref{sec:conclusions}
     \item \textbf{Lévy Simon :} \ref{sec:datasets} ; \ref{sec:eda} ; \ref{sec:sensibilite}
