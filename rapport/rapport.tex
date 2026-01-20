@@ -721,7 +721,7 @@ Les résultats obtenus avec notre implémentation de l'analyse discriminante lin
 \subsubsection{Visualisation des Frontières de Décision}
 \label{sec:decision_boundary}
 L'implémentation est inspirée de la documentation scikit-learn~\cite{scikit_learn_lda_qda_example}. Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d'analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l'inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d'orientations distinctes, ainsi qu'à des frontières de décision non linéaires.
-
+\newpage
 \paragraph{Dataset 1 :}Breast Cancer Wisconsin (Diagnostic)
 
 \begin{figure}[H]
@@ -1059,7 +1059,7 @@ Ainsi, le choix d'un classifieur ne doit pas être automatique mais guidé par l
 
 Ce projet a également permis de consolider une compréhension approfondie des mécanismes statistiques à la base de ces méthodes, ainsi que des bonnes pratiques expérimentales en apprentissage supervisé.
 
-
+\newpage
 % --- BIBLIOGRAPHIE ---
 \bibliographystyle{apalike}
 \begin{thebibliography}{99}
@@ -1147,7 +1147,7 @@ Scikit-learn documentation — Auto Examples.
 
 
 
-
+\newpage
 % --- ANNEXES ---
 \appendix
 \section{Contributions individuelles}
@@ -1158,6 +1158,18 @@ Conformément aux directives, voici la répartition du travail :
     \item \textbf{Kolgeci Agon :} \ref{sec:valid:splits} ; \ref{sec:valid:cv} ;\ref{sec:valid:generalisation} ; \ref{sec:paired_t_test} ; \ref{sec:conclusions}
     \item \textbf{Lévy Simon :} \ref{sec:datasets} ; \ref{sec:eda} ; \ref{sec:sensibilite}
     \item \textbf{Maendly Antoine :} \ref{sec:knn} ; \ref{sec:resultat_cv} ; \ref{sec:scikit} ; \ref{sec:decision_boundary}
+\end{itemize}
+
+\section{Déclaration relative à l'utilisation d'outils d'IA}
+
+Nous déclarons avoir eu recours à des assistants d'intelligence artificielle selon les modalités suivantes :
+
+\begin{itemize}
+    \item \textbf{Amélioration de la forme (Rédaction et \LaTeX) :} Certaines formulations syntaxiques et grammaticales de ce rapport ont été améliorées sur la base de suggestions de l'IA. L'outil a également été utilisé pour générer et corriger certains blocs de code \LaTeX{} du rapport (tableaux, figures).
+    
+    \item \textbf{Aide au développement :} L'IA a été utilisée dans un rôle de "partenaire de travail" pour le débogage, l'optimisation, et la suggestion de structures modulaires pour l'implémentation. L'intégralité du code produit a été revue, testée et comprise par les membres du groupe.
+    
+    \item \textbf{Recherche et Théorie :} L'IA a servi d'outil d'aide à la recherche bibliographique et à la consolidation de notre compréhension des concepts abordés dans ce projet.
 \end{itemize}
 
 \end{document}
