@@ -63,38 +63,30 @@ def plot_correlation_heatmap(X, dataset_name, figsize):
 
 
 
-def standardize_data(X_train, X_test, y_train, y_test):
+def standardize_data(X_train, X_eval):
     """
-    Applique la standardisation (StandardScaler) sur les données d'entraînement et de test.
-    
-    Cette fonction suit la règle stricte de non-fuite d'information (data leakage) :
-    le scaler est ajusté (fit) uniquement sur le jeu d'entraînement.
+    Applique la standardisation (StandardScaler) :
+    1. Fit sur X_fit (apprend moyenne/écart-type sur l'entraînement).
+    2. Transform sur X_fit.
+    3. Transform sur X_eval (applique les stats de l'entraînement sur l'évaluation).
     
     Args:
-        X_train (pd.DataFrame ou np.ndarray): Features d'entraînement.
-        X_test (pd.DataFrame ou np.ndarray): Features de test.
-        y_train (pd.Series ou np.ndarray): Labels d'entraînement.
-        y_test (pd.Series ou np.ndarray): Labels de test.
+        X_fit (pd.DataFrame ou np.ndarray): Données d'entraînement (Train).
+        X_eval (pd.DataFrame ou np.ndarray): Données d'évaluation (Val ou Test).
         
     Returns:
-        tuple: (X_train_np, X_test_np, y_train_np, y_test_np)
-               Tous les éléments retournés sont convertis en numpy array.
+        tuple: (X_fit_scaled, X_eval_scaled) sous forme de numpy arrays.
     """
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
+    X_eval_scaled = scaler.transform(X_eval)
 
-    return (
-        np.array(X_train_scaled), 
-        np.array(X_test_scaled), 
-        np.array(y_train), 
-        np.array(y_test)
-    )
+    return X_train_scaled, X_eval_scaled
     
 
 def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_state=10, **margs):
     """
-    Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné et rapporte Accuracy et F1-Score.
+    Exécute une validation croisée stratifiée (K-Fold) pour un modèle donné et rapporte les metriques.
     
     Args:
         model_class (class): La classe du modèle (ex: QDA, pas une instance qda = QDA())
@@ -120,15 +112,20 @@ def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_sta
     
     for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X, y)):
         # Création sous-ensembles
-        X_sub_train, X_sub_val = X[train_idx], X[val_idx]
-        y_sub_train, y_sub_val = y[train_idx], y[val_idx]
+        X_sub_train = X[train_idx]
+        X_sub_eval = X[val_idx]
+        y_sub_train = y[train_idx]
+        y_sub_val = y[val_idx]
+        
+        #standardisation
+        X_sub_train_scaled, X_sub_eval_scaled = standardize_data(X_sub_train, X_sub_eval)
         
         # Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
         model = model_class(**margs) 
-        model.fit(X_sub_train, y_sub_train)
+        model.fit(X_sub_train_scaled, y_sub_train)
         
         # Prédiction
-        preds = model.predict(X_sub_val)
+        preds = model.predict(X_sub_eval_scaled)
         
         # Calcul des métriques
         m = Metrics(y_sub_val, preds)
@@ -204,7 +201,7 @@ def plot_learning_curve(model_class, dataset_name, X_train, y_train, X_test, y_t
         train_sizes.append(len(X_subset))
 
         # Standardisation
-        X_subset_scaled, X_test_scaled_fixed, y_subset, y_test = standardize_data(X_subset, X_test, y_subset, y_test)
+        X_subset_scaled, X_test_scaled_fixed = standardize_data(X_subset, X_test)
 
         # Entraînement 
         model = model_class()
@@ -251,13 +248,6 @@ def plot_noise_sensitivity(model_class, dataset_name, X_train, y_train, X_test, 
     """
 
     print(f"\n=== Analyse de sensibilité au bruit ({noise_mode}) - {model_class.__name__} ({dataset_name}) ===")
-
-    # Conversion immédiate en Numpy pour éviter les erreurs Pandas
-    X_train = np.array(X_train)
-    y_train = np.array(y_train)
-    X_test = np.array(X_test)
-    y_test = np.array(y_test)
-    
 
     np.random.seed(42)  # Reproductibilité
 
@@ -307,7 +297,7 @@ def plot_noise_sensitivity(model_class, dataset_name, X_train, y_train, X_test, 
                 y_train_noisy[flip_indices] = 1 - y_train_noisy[flip_indices]
 
         # Standardisation
-        X_train_scaled, X_test_scaled, y_train_noisy, _ = standardize_data(X_train_noisy, X_test, y_train_noisy, y_test)
+        X_train_scaled, X_test_scaled = standardize_data(X_train_noisy, X_test)
 
         # Entraînement
         model = model_class()
@@ -403,22 +393,21 @@ def run_cross_validation_log_likelihood(model_class, dataset_name, X, y, n_split
     
     for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X, y)):
         # Création sous-ensembles
-        X_sub_train, X_sub_val = X[train_idx], X[val_idx]
-        y_sub_train, y_sub_val = y[train_idx], y[val_idx]
+        X_sub_train = X[train_idx]
+        X_sub_eval = X[val_idx]
+        y_sub_train = y[train_idx]
+        y_sub_val = y[val_idx]
         
-        # ---- REVOIR et PRÉCISER DANS RAPPORT SI UTILISÉ
-        # Standardisation par fold (sans leakage)
-        # scaler = StandardScaler()
-        # X_sub_train = scaler.fit_transform(X_sub_train)
-        # X_sub_val = scaler.transform(X_sub_val)
+        #standardisation
+        X_sub_train_scaled, X_sub_eval_scaled = standardize_data(X_sub_train, X_sub_eval)
         
         # Instanciation et Entraînement (NOUVEAU modèle à chaque tour)
         model = model_class()
-        model.fit(X_sub_train, y_sub_train)
+        model.fit(X_sub_train_scaled, y_sub_train)
         
         # Calcul de la log-vraisemblance
-        ll_train = calculate_log_likelihood(model, X_sub_train, y_sub_train)
-        ll_val = calculate_log_likelihood(model, X_sub_val, y_sub_val)
+        ll_train = calculate_log_likelihood(model, X_sub_train_scaled, y_sub_train)
+        ll_val = calculate_log_likelihood(model, X_sub_eval_scaled, y_sub_val)
         
         log_likelihoods_train.append(ll_train)
         log_likelihoods_val.append(ll_val)
