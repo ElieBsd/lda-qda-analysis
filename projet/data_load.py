@@ -29,7 +29,7 @@ TELESCOPE_FEATURES = [
 ]
 
 
-# LOAD DATA CANCER
+
 def load_cancer_data(path: Path = CANCER_DATA_PATH):
     """
     Charge le dataset du cancer du sein et prépare X et y
@@ -67,7 +67,6 @@ def load_cancer_data(path: Path = CANCER_DATA_PATH):
 
 
 
-# LOAD DATA TELESCOPE
 def load_telescope_data(path: Path = TELESCOPE_DATA_PATH):
     """
     Charge le dataset MAGIC Gamma Telescope
@@ -107,7 +106,6 @@ def load_telescope_data(path: Path = TELESCOPE_DATA_PATH):
 
 
 
-# SPLIT TRAIN / TEST
 def split_data(X, y, test_size=0.2, random_state=10):
     """
     Split les données en train et test
@@ -120,16 +118,15 @@ def split_data(X, y, test_size=0.2, random_state=10):
     )
 
 
-# ANALYSE DESCRIPTIVE
 def label_distribution(y):
     """
-    Retourne la distribution des labels en pourcentage
+    EDA : Retourne la distribution des labels en pourcentage
     """
     return y.value_counts(normalize=True) * 100
 
 
 def descriptive_stats(X):
     """
-    Retourne les statistiques descriptives du dataset
+    EDA : Retourne les statistiques descriptives du dataset
     """
     return X.describe()

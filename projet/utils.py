@@ -169,8 +169,6 @@ def run_cross_validation(model_class, dataset_name, X, y, n_splits=5, random_sta
 
 
 
-# 5) Pour l’Analyse Discriminante Linéaire, donnez l’évolution de ces métriques sur votre jeu de test initial en fonction:
-    # a)  du volume de données utilis´ees pour l’apprentissage (différents pourcentages du train set).
 def plot_learning_curve(model_class, dataset_name, X_train, y_train, X_test, y_test):
     """
     Étudie l'évolution des performances de la LDA sur un jeu de test fixe
@@ -205,17 +203,14 @@ def plot_learning_curve(model_class, dataset_name, X_train, y_train, X_test, y_t
 
         train_sizes.append(len(X_subset))
 
-        # --- Standardisation CORRECTE (Fit sur subset, Transform sur test) ---
-        scaler = StandardScaler()
-        # On convertit en numpy pour éviter les warnings si c'est des DataFrames
-        X_subset_scaled = scaler.fit_transform(np.array(X_subset))
-        X_test_scaled_fixed = scaler.transform(np.array(X_test))
+        # Standardisation
+        X_subset_scaled, X_test_scaled_fixed, y_subset, y_test = standardize_data(X_subset, X_test, y_subset, y_test)
 
-        # --- Entraînement ---
+        # Entraînement 
         model = model_class()
         model.fit(X_subset_scaled, y_subset)
 
-        # --- Évaluation sur le TEST FIXE ---
+        # Évaluation sur le test fixe
         preds = model.predict(X_test_scaled_fixed)
         m = Metrics(y_test, preds)
 
@@ -228,7 +223,7 @@ def plot_learning_curve(model_class, dataset_name, X_train, y_train, X_test, y_t
             f"F1 = {m.F1_score():.2%}"
         )
 
-    # --- TRACÉ ---
+    # Tracé
     plt.figure(figsize=(10, 6))
     plt.plot(train_sizes, accuracies, 'o-', label='Accuracy', linewidth=2, color='blue')
     plt.plot(train_sizes, f1_scores, 's-', label='F1 Score', linewidth=2, color='orange')
@@ -238,7 +233,6 @@ def plot_learning_curve(model_class, dataset_name, X_train, y_train, X_test, y_t
     plt.ylabel("Score sur le jeu de test")
     plt.grid(True, linestyle='--', alpha=0.7)
     plt.legend()
-    # On ajuste l'échelle Y pour voir les détails (0.5 à 1.0)
     plt.ylim(0.5, 1.01)
 
     # Sauvegarde
@@ -247,7 +241,6 @@ def plot_learning_curve(model_class, dataset_name, X_train, y_train, X_test, y_t
 
 
     
-# b & c)  des pourcentages différents de bruit dans les donnees d’apprentissage et particulièrement dans les variables indépendantes(b), dans les variable dépendantes(c).
 def plot_noise_sensitivity(model_class, dataset_name, X_train, y_train, X_test, y_test, noise_mode='features'):
     """
     Étudie la robustesse de la LDA face au bruit introduit UNIQUEMENT
@@ -259,12 +252,12 @@ def plot_noise_sensitivity(model_class, dataset_name, X_train, y_train, X_test, 
 
     print(f"\n=== Analyse de sensibilité au bruit ({noise_mode}) - {model_class.__name__} ({dataset_name}) ===")
 
-    # --- CORRECTION : Conversion immédiate en Numpy pour éviter les erreurs Pandas ---
+    # Conversion immédiate en Numpy pour éviter les erreurs Pandas
     X_train = np.array(X_train)
     y_train = np.array(y_train)
     X_test = np.array(X_test)
     y_test = np.array(y_test)
-    # -------------------------------------------------------------------------------
+    
 
     np.random.seed(42)  # Reproductibilité
 
@@ -285,54 +278,49 @@ def plot_noise_sensitivity(model_class, dataset_name, X_train, y_train, X_test, 
 
     # Calcul des écarts-types originaux pour calibrer le bruit (si mode features)
     if noise_mode == 'features':
-        # axis=0 calcule l'écart-type pour chaque colonne (feature)
-        feature_stds = np.std(X_train, axis=0)
+        feature_stds = np.std(X_train, axis=0) # axis=0 calcule l'écart-type pour chaque colonne (feature)
 
     for level in noise_levels:
 
-        # Copies pour ne pas modifier les données originales
+        # Copies pour pas modifier les données originales
         X_train_noisy = X_train.copy()
         y_train_noisy = y_train.copy()
 
-        # --- (b) Bruit sur les features ---
+        # Bruit sur les variables indépendantes (features)
         if noise_mode == 'features':
             # Génération d'un bruit normal N(0, 1) de même forme que X
             standard_noise = np.random.normal(0, 1, X_train_noisy.shape)
             
             # Mise à l'échelle du bruit : level * sigma_feature * bruit_standard
-            # Maintenant que tout est en numpy, le broadcasting (N, 30) * (30,) fonctionne parfaitement
             scaled_noise = standard_noise * feature_stds * level
             
             X_train_noisy += scaled_noise
 
-        # --- (c) Bruit sur les labels ---
+        # Bruit sur les variables dépendantes (labels)
         elif noise_mode == 'labels':
             n_samples = len(y_train_noisy)
             n_flip = int(level * n_samples)
 
             if n_flip > 0:
                 flip_indices = np.random.choice(n_samples, n_flip, replace=False)
-                # Inversion astucieuse pour 0 et 1 : 1 - y
+                # Inversion pour 0 et 1 : 1 - y
                 y_train_noisy[flip_indices] = 1 - y_train_noisy[flip_indices]
 
-        # --- Standardisation CORRECTE (Fit sur données sales, Transform sur données propres) ---
-        scaler = StandardScaler()
-        X_train_scaled = scaler.fit_transform(X_train_noisy)
-        # On transforme le test set avec le scaler "sale" pour voir si le modèle tient le coup
-        X_test_scaled = scaler.transform(X_test)
+        # Standardisation
+        X_train_scaled, X_test_scaled, y_train_noisy, _ = standardize_data(X_train_noisy, X_test, y_train_noisy, y_test)
 
-        # --- Entraînement ---
+        # Entraînement
         model = model_class()
         model.fit(X_train_scaled, y_train_noisy)
 
-        # --- Évaluation sur TEST PROPRE ---
+        # Évaluation sur test propre
         preds = model.predict(X_test_scaled)
         m = Metrics(y_test, preds)
 
         accuracies.append(m.accuracy())
         f1_scores.append(m.F1_score())
 
-    # --- TRACÉ ---
+    # Tracé
     plt.figure(figsize=(10, 6))
     plt.plot(noise_levels, accuracies, 'o-', label='Accuracy', linewidth=2, color='blue')
     plt.plot(noise_levels, f1_scores, 's-', label='F1 Score', linewidth=2, color='orange')
@@ -344,6 +332,7 @@ def plot_noise_sensitivity(model_class, dataset_name, X_train, y_train, X_test, 
     plt.legend()
     plt.ylim(0.1, 1.01) 
     
+    # Sauvegarde
     plt.savefig(get_graph_path("Sensitivity Robustness", "Noise", noise_mode, model_class.__name__, dataset_name))
     plt.show()
 
@@ -606,10 +595,8 @@ def compare_models_statistical_test(X, y, dataset_name, seeds=[0, 1, 2, 3, 4], t
             random_state=seed
         )
 
-        # Standardisation (fit sur train uniquement)
-        scaler = StandardScaler()
-        X_train_scaled = scaler.fit_transform(X_train)
-        X_test_scaled = scaler.transform(X_test)
+        # Standardisation
+        X_train_scaled, X_test_scaled, y_train, y_test = standardize_data(X_train, X_test, y_train, y_test)
 
         # LDA
         lda = LDA()
