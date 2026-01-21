@@ -584,21 +584,27 @@ def compare_models_statistical_test(X, y, dataset_name, seeds=[0, 1, 2, 3, 4], t
             random_state=seed
         )
 
+        # Conversion numpy (pas forcément nécessaire car standardize_data permet également de manipuler des pd.DataFrame mais on l'a utiliser avec des numpy.ndarray tout le long donc on continue)
+        X_train_np = X_train.values
+        X_test_np  = X_test.values
+        y_train_np = y_train.values.ravel()
+        y_test_np  = y_test.values.ravel()
+
         # Standardisation
-        X_train_scaled, X_test_scaled, y_train, y_test = standardize_data(X_train, X_test, y_train, y_test)
+        X_train_scaled, X_test_scaled = standardize_data(X_train_np, X_test_np)
 
         # LDA
         lda = LDA()
-        lda.fit(X_train_scaled, y_train)
+        lda.fit(X_train_scaled, y_train_np)
         preds_lda = lda.predict(X_test_scaled)
-        m_lda = Metrics(y_test, preds_lda)
+        m_lda = Metrics(y_test_np, preds_lda)
         f1_lda.append(m_lda.F1_score())
 
         # k-NN
         knn = KNeighborsClassifier(n_neighbors=k_neighbors)
-        knn.fit(X_train_scaled, y_train)
+        knn.fit(X_train_scaled, y_train_np)
         preds_knn = knn.predict(X_test_scaled)
-        m_knn = Metrics(y_test, preds_knn)
+        m_knn = Metrics(y_test_np, preds_knn)
         f1_knn.append(m_knn.F1_score())
 
         print(f"LDA  F1-score : {f1_lda[-1]:.3f}")

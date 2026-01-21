@@ -49,7 +49,7 @@
 
 % --- RÉSUMÉ (ABSTRACT) ---
 \begin{abstract}
-Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin}~\cite{uci_bc} et \textit{MAGIC Gamma Telescope}~\cite{uci_magic}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Plus Proches Voisins (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles.
+Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire (LDA) et Quadratique (QDA) appliquée à deux jeux de données de l'UCI Machine Learning Repository : \textit{Breast Cancer Wisconsin}~\cite{uci_bc} et \textit{MAGIC Gamma Telescope}~\cite{uci_magic}. Nous proposons une implémentation probabiliste "from scratch" de ces algorithmes et comparons leurs performances avec un classifieur k-Nearest Neighbors (k-NN). L'étude analyse également l'impact du volume de données et du bruit sur la robustesse des modèles. Les résultats mettent en évidence l'efficacité de LDA/QDA sur les structures gaussiennes et la supériorité du k-NN sur les topologies complexes.
 
 \textbf{Mots-clés :} Analyse Discriminante, Apprentissage Supervisé, LDA, QDA, k-NN, Classification.
 \end{abstract}
@@ -59,7 +59,7 @@ Ce rapport présente une étude comparative de l'Analyse Discriminante Linéaire
 \tableofcontents
 \newpage
 
-% --- SECTION 1 : INTRODUCTION --- qqch à redire ?
+% --- SECTION 1 : INTRODUCTION ---
 \section{Introduction}
 \label{sec:intro}
 \subsection{Objectifs du projet}
@@ -251,7 +251,7 @@ Dans le cas de la LDA, la matrice commune "pooled" est calculée comme une moyen
 
 
 % --- 2.4 ---
-\subsection{Environnement et Détails d'Implémentation}
+\subsection{Architecture et Implémentation}
 Conformément aux directives, nous avons implémenté les algorithmes LDA et QDA "from scratch".
 
 
@@ -279,7 +279,7 @@ L'implémentation (au sens large) repose sur les librairies Python suivantes :
 \label{sec:standardisation}
 
 \textbf{Nécessité de la Standardisation :}
-Les jeux de données utilisés (notamment \textit{Breast Cancer}) présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$).
+Les jeux de données utilisés présentent des variables aux ordres de grandeur très hétérogènes (ex: \textit{Area} $\approx 1000$ vs \textit{Smoothness} $\approx 0.1$).
 
 Bien que l'Analyse Discriminante (LDA et QDA) soit théoriquement invariante par transformation affine (les résultats de classification ne devraient pas changer avec l'échelle), nous avons choisi d'appliquer une standardisation systématique ($z = \frac{x - \mu}{\sigma}$) pour deux raisons pratiques majeures :
 
@@ -296,16 +296,21 @@ Pour garantir la validité des résultats, nous avons appliqué la stratégie st
     \item Transformation de l'ensemble de test en utilisant les \textbf{mêmes} paramètres ($\mu_{train}, \sigma_{train}$) figés (\texttt{transform}).
 \end{enumerate}
 
+\vspace{0.2cm}
+\textbf{Protocole unifié :} 
+En conséquence, l'ensemble des modèles présentés dans les sections suivantes (LDA, QDA et k-NN, qu'il s'agisse de nos implémentations natives ou des versions Scikit-learn) seront systématiquement entraînés et évalués sur ces données standardisées.
+
 \vspace{0.5cm}
+% --- 2.4.3
 \subsubsection{Gestion de la colinéarité et Stabilisation Numérique}
 \label{sec:regularisation}
 
-L'analyse exploratoire des données, illustrée par la matrice de corrélation (Figure \ref{fig:heatmap_cancer}), met en évidence une \textbf{multicolinéarité sévère} au sein du jeu de données \textit{Breast Cancer}. On observe notamment des corrélations quasi-totales ($\rho \approx 1.0$) entre les variables géométriques telles que le rayon, le périmètre et l'aire.
+L'analyse exploratoire des données, illustrée par la matrice de corrélation (Figure \ref{fig:heatmap_cancer}), met en évidence une \textbf{multicolinéarité sévère} au sein du jeu de données \textit{Breast Cancer Wisconsin}. On observe notamment des corrélations quasi-totales ($\rho \approx 1.0$) entre les variables géométriques telles que le rayon, le périmètre et l'aire.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{images/Correlation_Matrix/CM_Breast_Cancer.png}
-    \caption{Matrice de corrélation du jeu de données \textit{Breast Cancer}. Les zones rouge vif confirment la redondance d'information entre les descripteurs géométriques.}
+    \caption{Matrice de corrélation du jeu de données \textit{Breast Cancer Wisconsin}. Les zones rouge vif confirment la redondance d'information entre les descripteurs géométriques.}
     \label{fig:heatmap_cancer}
 \end{figure}
 
@@ -313,7 +318,7 @@ Bien que la matrice de covariance empirique $\hat{\Sigma}_k$ reste mathématique
 
 Pour garantir la robustesse numérique du modèle sans introduire de biais excessif, nous avons appliqué une méthode de \textbf{chargement diagonal} (\textit{diagonal loading}) ou régularisation de Tikhonov. 
 
-Cette approche constitue une alternative simplifiée à la \textit{Regularized Discriminant Analysis} (RDA) discutée par Hastie et al. \cite{hastie2009} (Section 4.3.1). Alors que la RDA procède par interpolation entre la matrice empirique et une matrice diagonale ($\hat{\Sigma}(\gamma) = \gamma \hat{\Sigma} + (1-\gamma)\sigma^2 I$), notre méthode se concentre uniquement sur la stabilisation de l'inversion en ajoutant un terme $\epsilon$ minimal à la diagonale :
+Cette approche constitue une alternative simplifiée à la \textit{Regularized Discriminant Analysis} (RDA) discutée par Hastie et al. \cite{hastie2009}. Alors que la RDA procède par interpolation entre la matrice empirique et une matrice diagonale ($\hat{\Sigma}(\gamma) = \gamma \hat{\Sigma} + (1-\gamma)\sigma^2 I$), notre méthode se concentre uniquement sur la stabilisation de l'inversion en ajoutant un terme $\epsilon$ minimal à la diagonale :
 
 \begin{equation}
     \hat{\Sigma}_k^{reg} = \hat{\Sigma}_k + \epsilon I_p \quad (\text{avec } \epsilon = 10^{-4})
@@ -322,7 +327,7 @@ Cette approche constitue une alternative simplifiée à la \textit{Regularized D
 Cette opération est suffisante dans notre contexte : elle restaure le caractère défini positif de la matrice, garantissant son inversibilité systématique, tout en préservant la structure de covariance originale nécessaire à la discrimination.
 
 Afin de clarifier la logique d'implémentation, nous présentons ci-dessous le pseudo-code de nos deux classes respectives \texttt{LDA} et \texttt{QDA}. L'approche suit strictement la formulation mathématique établie précédemment, incluant l'étape de régularisation.
-% --- 2.4.3 ---
+% --- 2.4.4 ---
 \subsubsection{Implémentation LDA}
 \label{sec:pseudo_lda}
 
@@ -373,7 +378,7 @@ $Inv\Sigma \leftarrow \hat{\Sigma}^{-1}$ \tcp*[r]{Une seule inversion globale}
 
 L'implémentation est structurée autour des méthodes standards \texttt{fit()} et \texttt{predict()}, facilitant l'intégration avec les outils de validation croisée.
 \newpage
-% --- 2.4.4 ---
+% --- 2.4.5 ---
 \subsubsection{Implémentation QDA}
 \label{sec:pseudo_qda}
 
@@ -419,17 +424,22 @@ Ce pseudo-code met bien en évidence la différence de coût computationnel : co
 
 
 
-% --- 2.4.5 ---
+% --- 2.4.6 ---
 \subsubsection{Classifieur k-NN}
 \label{sec:knn}
-Dans cette analyse, nous avons utilisé le classifieur de référence k-Nearest Neighbors (k-NN) tel qu'implémenté dans la librairie Scikit-learn~\cite{scikit_learn_knn}. Contrairement aux modèles LDA et QDA, le classifieur k-NN repose sur un hyperparamètre essentiel, k, correspondant au nombre de voisins pris en compte pour la classification d'un échantillon. Le choix de ce paramètre est déterminant pour les performances du modèle. Ainsi, une recherche itérative a été effectuée sur plusieurs valeurs de k, et la valeur optimale a été sélectionnée en maximisant la métrique du rappel. Ce choix est motivé par le contexte applicatif des jeux de données étudiés, pour lesquels la détection d'un maximum de vrais positifs est considérée comme prioritaire.
 
+Dans cette analyse, nous avons utilisé le classifieur k-Nearest Neighbors (k-NN) de la librairie Scikit-learn~\cite{scikit_learn_knn} pour établir une ligne de base comparative non-paramétrique. 
+Ce modèle attribue la classe d'un nouvel échantillon par \textbf{vote majoritaire} parmi ses $k$ plus proches voisins, calculés selon la \textbf{distance Euclidienne} dans l'espace des variables standardisées.
+
+Contrairement aux modèles LDA et QDA, le k-NN ne repose pas sur des hypothèses statistiques (normalité) mais sur un hyperparamètre essentiel, $k$. 
+Le choix de ce paramètre étant déterminant pour le compromis biais-variance, une recherche itérative a été effectuée. La valeur optimale a été sélectionnée en maximisant la métrique du rappel (\textit{recall}), choix motivé par la nécessité de limiter les faux négatifs dans nos contextes applicatifs (médical et physique).
 
 % --- 2.5 ---
 \newpage
 \subsection{Stratégie de validation}
 \label{sec:valid}
 
+% --- 2.5.1 ---
 \subsubsection{Découpage des données et jeux d'évaluation}
 \label{sec:valid:splits}
 
@@ -443,6 +453,7 @@ en $80\%$ pour l'entraînement et $20\%$ pour le test, afin de conserver des pro
 dans les deux sous-ensembles. Le paramètre \texttt{random\_state=10} est fixé afin d'assurer la reproductibilité
 des résultats (\textit{i.e. la seed}).
 
+% --- 2.5.2 ---
 \subsubsection{Validation croisée K-fold stratifiée}
 \label{sec:valid:cv}
 
@@ -457,6 +468,7 @@ Le protocole est le suivant : l'ensemble d'entraînement est partitionné en $K$
 comme validation. Les métriques de performance (comme l'Accuracy ou le F1-score) sont calculées pour chacun des $K$ plis, puis moyennées afin d'obtenir une estimation globale des performances du modèle. 
 L'écart-type associé permet d'évaluer la variabilité des résultats entre les différents plis et constitue ainsi un indicateur de la stabilité du modèle.
 
+% --- 2.5.3 ---
 \subsubsection{Analyse de la capacité de généralisation et de la stabilité (Log-Vraisemblance)}
 \label{sec:valid:generalisation}
 
@@ -491,7 +503,7 @@ LDA & $-0.1838 \pm 0.0368$ & $-0.2714 \pm 0.1012$ \\
 QDA & $-0.1903 \pm 0.0356$ & $-0.3787 \pm 0.1389$ \\
 \bottomrule
 \end{tabular}
-\caption{Log-Vraisemblance moyenne sur 5 plis - Breast Cancer.}
+\caption{Log-Vraisemblance moyenne sur 5 plis - Breast Cancer Wisconsin.}
 \label{tab:loglik_cancer}
 \end{table}
 
@@ -510,12 +522,12 @@ QDA & $-0.8471 \pm 0.0061$ & $-0.8504 \pm 0.0217$ \\
 \end{table}
 
 \paragraph{Interprétation des résultats.}
-Pour le jeu de données \textbf{Breast Cancer}, on observe que la LDA obtient une meilleure log-vraisemblance en validation ($-0.27$) comparée à la QDA ($-0.38$). 
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, on observe que la LDA obtient une meilleure log-vraisemblance en validation ($-0.27$) comparée à la QDA ($-0.38$). 
 Cela peut sembler contre-intuitif puisque la QDA a montré de meilleures performances en termes d'accuracy et de F1-score. 
 Cette différence s'explique par le fait que la QDA, bien qu'elle classifie correctement plus d'exemples, produit des probabilités moins calibrées (moins confiantes) pour certaines prédictions.
 L'écart-type plus élevé pour la QDA ($\pm 0.14$ contre $\pm 0.10$ pour la LDA) indique également une plus grande variabilité entre les plis, suggérant que le modèle est plus sensible à la composition de l'ensemble d'apprentissage.
 
-Pour le jeu de données \textbf{MAGIC Telescope}, les deux modèles affichent des performances très similaires en termes de log-vraisemblance, avec des valeurs autour de $-0.84$. 
+Pour le jeu de données \textbf{MAGIC Gamma Telescope}, les deux modèles affichent des performances très similaires en termes de log-vraisemblance, avec des valeurs autour de $-0.84$. 
 La faible différence entre les scores d'entraînement et de validation (écart de $\sim 0.01$ pour les deux modèles) confirme qu'il n'y a pas de sur-apprentissage. 
 Les écarts-types très faibles ($\pm 0.02$) témoignent d'une grande stabilité des modèles sur ce jeu de données. 
 Ces observations sont cohérentes avec les résultats d'accuracy quasi-identiques entre LDA et QDA.
@@ -537,7 +549,7 @@ Ces graphiques permettent de visualiser la variabilité du modèle et de détect
         \includegraphics[width=\textwidth]{images/LogLikelihood/CV_QDA_Breast_Cancer.png}
         \caption{QDA}
     \end{subfigure}
-    \caption{Évolution de la log-vraisemblance à travers les 5 plis - Breast Cancer.}
+    \caption{Évolution de la log-vraisemblance à travers les 5 plis - Breast Cancer Wisconsin.}
     \label{fig:loglik_cancer}
 \end{figure}
 
@@ -554,15 +566,15 @@ Ces graphiques permettent de visualiser la variabilité du modèle et de détect
         \includegraphics[width=\textwidth]{images/LogLikelihood/CV_QDA_MAGIC_Telescope.png}
         \caption{QDA}
     \end{subfigure}
-    \caption{Évolution de la log-vraisemblance à travers les 5 plis - MAGIC Telescope.}
+    \caption{Évolution de la log-vraisemblance à travers les 5 plis - MAGIC Gamma Telescope.}
     \label{fig:loglik_telescope}
 \end{figure}
 
-Pour le jeu de données \textbf{Breast Cancer}, on constate une variabilité plus importante entre les plis, 
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, on constate une variabilité plus importante entre les plis, 
 particulièrement pour la QDA où le Fold 5 présente une log-vraisemblance nettement plus faible ($-0.61$) que les autres plis. 
 Cela suggère que certains sous-ensembles de données sont plus difficiles à modéliser, probablement à cause de la présence de cas atypiques ou d'un déséquilibre local des classes.
 
-En revanche, pour le jeu de données \textbf{MAGIC Telescope}, les courbes sont très stables et les valeurs d'entraînement et de validation restent proches les unes des autres à travers tous les plis. 
+En revanche, pour le jeu de données \textbf{MAGIC Gamma Telescope}, les courbes sont très stables et les valeurs d'entraînement et de validation restent proches les unes des autres à travers tous les plis. 
 Cette stabilité confirme que les modèles généralisent bien sur ce jeu de données et ne souffrent pas de sur-apprentissage.
 
 \newpage
@@ -586,7 +598,7 @@ k-NN ($k=1$) & 98.25 & 97.44 & 97.44 & 97.44 \\
 k-NN ($k=3$) & 98.25 & 100.00 & 94.87 & 97.37 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
+\caption{Comparaison des métriques sur le dataset Breast Cancer Wisconsin.}
 \label{tab:results_cancer}
 \end{table}
 
@@ -622,7 +634,7 @@ Concernant le jeu de données \textbf{MAGIC Gamma Telescope}, les performances s
 
 \subsubsection{Analyse des résultats : Analyse Discriminante Quadratique (QDA)}
 \label{sec:analyse_result_qda}
-L'application de la QDA sur le jeu de données \textbf{Breast Cancer} affiche une performance remarquable sur l'ensemble de test, atteignant une Accuracy de 98.25\%. Le résultat le plus critique dans un contexte médical est l'obtention d'un \textbf{Rappel de 100\%} : le modèle a correctement identifié l'intégralité des tumeurs malignes (0 Faux Négatif) sur cet échantillon. Bien que la Précision baisse légèrement à 95.12\% (2 Faux Positifs) par rapport à la LDA, ce compromis est généralement préférable pour ne manquer aucun cas pathologique.
+L'application de la QDA sur le jeu de données \textbf{Breast Cancer Wisconsin} affiche une performance remarquable sur l'ensemble de test, atteignant une Accuracy de 98.25\%. Le résultat le plus critique dans un contexte médical est l'obtention d'un \textbf{Rappel de 100\%} : le modèle a correctement identifié l'intégralité des tumeurs malignes (0 Faux Négatif) sur cet échantillon. Bien que la Précision baisse légèrement à 95.12\% (2 Faux Positifs) par rapport à la LDA, ce compromis est généralement préférable pour ne manquer aucun cas pathologique.
 
 Cependant, ce résultat idéal doit être nuancé. L'analyse par validation croisée (voir Table~\ref{tab:results_cv_cancer}) révèle une moyenne de Rappel inférieure. Cette divergence suggère que le score parfait de 100\% observé sur le test set bénéficie d'un biais d'échantillonnage favorable (un "lucky split"). Cela illustre la variance intrinsèque plus élevée de la QDA : bien que plus flexible et globalement plus performante que la LDA sur ce jeu de données complexe, elle ne garantit pas une détection sans faille sur n'importe quel sous-ensemble de données.
 
@@ -630,9 +642,9 @@ Pour le dataset \textbf{MAGIC Gamma Telescope}, la QDA offre des résultats trè
 
 \subsubsection{Analyse des résultats : k-Nearest Neighbors (k-NN)}
 
-Pour le jeu de données \textbf{Breast Cancer Diagnostic}, le classifieur k-NN présente globalement de très bonnes performances sur l'ensemble de test, comparables à celles des modèles LDA et QDA. En particulier, pour k=3, le modèle atteint une précision de 100\% et un rappel supérieur à celui de LDA (94.87\%), traduisant une amélioration dans la détection des cas positifs. Ces résultats indiquent que le modèle k-NN est fiable sur ce jeu de données et permet d'augmenter le taux de vrais positifs tout en maintenant une forte précision. Néanmoins, malgré ces performances, le modèle QDA demeure légèrement préférable dans ce contexte, puisqu'il obtient un rappel encore plus élevé sur l'ensemble de test.
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, le classifieur k-NN présente globalement de très bonnes performances sur l'ensemble de test, comparables à celles des modèles LDA et QDA. En particulier, pour k=3, le modèle atteint une précision de 100\% et un rappel supérieur à celui de LDA (94.87\%), traduisant une amélioration dans la détection des cas positifs. Ces résultats indiquent que le modèle k-NN est fiable sur ce jeu de données et permet d'augmenter le taux de vrais positifs tout en maintenant une forte précision. Néanmoins, malgré ces performances, le modèle QDA demeure légèrement préférable dans ce contexte, puisqu'il obtient un rappel encore plus élevé sur l'ensemble de test.
 
-Sur le jeu de données \textbf{MAGIC Gamma Telescope}, le classifieur k-NN surpasse nettement les modèles LDA et QDA sur l'ensemble des métriques évaluées. En particulier, l'accuracy augmente d'environ 5.4\% par rapport aux modèles discriminants, tandis que le rappel progresse d'environ 5\% par rapport à LDA et de plus de 2\% par rapport à QDA. Cette amélioration est significativement plus marquée que celle observée sur le jeu de données Breast Cancer Diagnostic. Alors que QDA présentait des performances proches de k-NN sur le premier jeu de données, il se rapproche ici davantage de LDA en termes de résultats. Ces observations suggèrent que la séparation entre les classes dans le jeu de données MAGIC Gamma Telescope n'est pas adaptée aux hypothèses de linéarité et de normalité sous-jacentes à LDA et QDA. Le chevauchement important entre les classes pénalise ces modèles, tandis que la nature non paramétrique de k-NN lui permet de mieux s'adapter à la structure complexe des données et d'en tirer parti.
+Sur le jeu de données \textbf{MAGIC Gamma Telescope}, le classifieur k-NN surpasse nettement les modèles LDA et QDA sur l'ensemble des métriques évaluées. En particulier, l'accuracy augmente d'environ 5.4\% par rapport aux modèles discriminants, tandis que le rappel progresse d'environ 5\% par rapport à LDA et de plus de 2\% par rapport à QDA. Cette amélioration est significativement plus marquée que celle observée sur le jeu de données Breast Cancer Wisconsin. Alors que QDA présentait des performances proches de k-NN sur le premier jeu de données, il se rapproche ici davantage de LDA en termes de résultats. Ces observations suggèrent que la séparation entre les classes dans le jeu de données MAGIC Gamma Telescope n'est pas adaptée aux hypothèses de linéarité et de normalité sous-jacentes à LDA et QDA. Le chevauchement important entre les classes pénalise ces modèles, tandis que la nature non paramétrique de k-NN lui permet de mieux s'adapter à la structure complexe des données et d'en tirer parti.
 
 \subsection{Comparaison des modèles}
 
@@ -640,9 +652,9 @@ Sur le jeu de données \textbf{MAGIC Gamma Telescope}, le classifieur k-NN surpa
 \label{sec:comparaison_lda_qda}
 La comparaison entre l'Analyse Discriminante Linéaire et Quadratique met en évidence l'impact de l'hypothèse d'homoscédasticité (matrices de covariance communes).
 
-Sur le jeu de données \textbf{Breast Cancer}, la QDA surpasse la LDA (F1-score de 97.50\% contre 94.59\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, trop rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA excelle (Rappel parfait).
+Sur le jeu de données \textbf{Breast Cancer Wisconsin}, la QDA surpasse la LDA (F1-score de 97.50\% contre 94.59\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, trop rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA excelle (Rappel parfait).
 
-Sur le jeu de données \textbf{MAGIC Telescope}, les deux modèles affichent des performances comparables (F1-score autour de 84-85\%). Cela indique que la structure sous-jacente des données ne bénéficie pas significativement de la flexibilité supplémentaire de la QDA. L'augmentation de la variance du modèle QDA (plus de paramètres à estimer) n'est pas compensée par une réduction suffisante du biais, rendant la LDA tout aussi pertinente et plus parcimonieuse pour ce problème spécifique.
+Sur le jeu de données \textbf{MAGIC Gamma Telescope}, les deux modèles affichent des performances comparables (F1-score autour de 84-85\%). Cela indique que la structure sous-jacente des données ne bénéficie pas significativement de la flexibilité supplémentaire de la QDA. L'augmentation de la variance du modèle QDA (plus de paramètres à estimer) n'est pas compensée par une réduction suffisante du biais, rendant la LDA tout aussi pertinente et plus parcimonieuse pour ce problème spécifique.
 
 \subsubsection{Analyse des résultats avec la validation croisée}
 \label{sec:resultat_cv}
@@ -658,7 +670,7 @@ QDA & 95.60 & 95.98 & 92.49 & 94.13 \\
 k-NN ($k=3$) & 96.48 & 99.41 & 91.36 & 95.17 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
+\caption{Comparaison des métriques sur le dataset Breast Cancer Wisconsin.}
 \label{tab:results_cv_cancer}
 \end{table}
 
@@ -678,11 +690,19 @@ k-NN ($k=65$) & 82.55 & 80.45 & 96.70 & 87.83 \\
 \label{tab:results_cv_telescope}
 \end{table}
 
-En considérant les performances moyennes issues de la validation croisée, nous obtenons une estimation plus fiable des capacités de généralisation ainsi que de la stabilité des différents modèles, en comparaison avec le classifieur de référence k-NN. Ces résultats confirment les observations réalisées sur l'ensemble de test. Pour le jeu de données Breast Cancer Diagnostic, les trois modèles présentent des performances globalement similaires, le classifieur k-NN étant légèrement supérieur en termes d'accuracy, précision et de F1-score, à l'exception du rappel pour lequel le modèle QDA obtient les meilleurs résultats. Ce jeu de données est de taille relativement modeste et présente une structure bien définie, avec des distributions de variables proches de la normalité et un niveau de bruit limité. Dans ce contexte, les hypothèses statistiques sous-jacentes aux méthodes d'analyse discriminante linéaire et quadratique, en particulier la modélisation gaussienne des classes, sont globalement satisfaites. Ceci explique la stabilité et les bonnes performances observées pour les modèles LDA et QDA, tant sur l'ensemble de test que lors de la validation croisée.
+En considérant les performances moyennes issues de la \textbf{validation croisée}, nous obtenons une estimation plus fiable des capacités de généralisation ainsi que de la \textbf{stabilité} des différents modèles, en comparaison avec le classifieur de référence \textbf{k-NN}. Ces résultats confirment les observations réalisées sur l'ensemble de test.
 
-Le jeu de données MAGIC Gamma Telescope présente une structure plus complexe et plus bruitée, avec des distributions des variables s'écartant significativement de l'hypothèse de normalité et des frontières de décision non linéaires. Dans ce contexte, les modèles LDA et QDA, fondés sur des hypothèses statistiques restrictives, montrent des performances limitées entre les différentes partitions de la validation croisée. À l'inverse, la méthode k-NN, de nature non paramétrique, ne repose sur aucune hypothèse de distribution et s'adapte plus efficacement à la complexité intrinsèque des données, ce qui explique ses performances supérieures, en particulier pour des valeurs élevées de k, caractérisées par un rappel et un F1-score moyens plus élevés.
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, les trois modèles présentent des performances globalement similaires :
+le classifieur \textbf{k-NN} est légèrement supérieur en termes d'accuracy, précision et F1-score, à l'exception du \textbf{rappel} pour lequel le modèle \textbf{QDA} obtient les meilleurs résultats.
+Ce jeu de données étant caractérisé par une structure bien définie (distributions proches de la normalité, bruit limité), les hypothèses de la \textbf{modélisation gaussienne} sont globalement satisfaites. Ceci explique la robustesse observée des modèles LDA et QDA.
+\vspace{0.2cm}
 
-\subsubsection{Comparaison entre l'implémentation ScitKit et notre implémentation}
+À l'inverse, le jeu de données \textbf{MAGIC Gamma Telescope} présente une structure complexe et bruitée, avec des distributions s'écartant significativement de la normalité et des frontières de décision non linéaires.
+Dans ce contexte, les modèles LDA et QDA montrent leurs limites face à des hypothèses statistiques trop restrictives.
+La méthode k-NN, de nature \textbf{non paramétrique}, s'adapte ici plus efficacement à la complexité intrinsèque des données, ce qui se traduit par des performances supérieures (notamment pour le rappel et le F1-score).
+
+% 3.3.3
+\subsubsection{Comparaison entre l'implémentation SciKit et notre implémentation}
 \label{sec:scikit}
 % TABLEAU RESULTAT cv CANCER
 \begin{table}[H]
@@ -695,7 +715,7 @@ LDAfromScratch & 96.49 & 100.00 & 89.74 & 94.59 \\
 LDASciKit & 96.49 & 100.00 & 89.74 & 94.59 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset Cancer Breast Diagnostic.}
+\caption{Comparaison des métriques sur le dataset Breast Cancer Wisconsin.}
 \label{tab:results_cancer_scitkit}
 \end{table}
 
@@ -717,12 +737,11 @@ LDASciKit & 77.68 & 77.98 & 90.61 & 83.82 \\
 Les résultats obtenus avec notre implémentation de l'analyse discriminante linéaire sont quasiment identiques à ceux fournis par l'implémentation de référence de la librairie scikit-learn. Les légers écarts observés entre notre implémentation de LDA et celle de scikit-learn s'expliquent principalement par des différences de résolution numérique. Notre implémentation repose sur une inversion explicite de la matrice de covariance, accompagnée d'une régularisation additive, tandis que scikit-learn utilise une décomposition en valeurs singulières plus stable numériquement. Ces différences entraînent de faibles variations dues aux erreurs d'arrondi, sans impact significatif sur les performances globales, ce qui confirme la validité de notre implémentation.
 
 
-
-
+\newpage
+% --- 3.3.4 ---
 \subsubsection{Visualisation des Frontières de Décision}
 \label{sec:decision_boundary}
 L'implémentation est inspirée de la documentation scikit-learn~\cite{scikit_learn_lda_qda_example}. Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d'analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l'inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d'orientations distinctes, ainsi qu'à des frontières de décision non linéaires.
-\newpage
 \paragraph{Dataset 1 :}Breast Cancer Wisconsin (Diagnostic)
 
 \begin{figure}[H]
@@ -768,10 +787,47 @@ QDA & 83.33 & 77.78 & 71.79 & 74.67 \\
     \label{fig:decision_boundary_cancer_other_feares}
 \end{figure}
 
+\begin{table}[H]
+\centering
+
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
+        \midrule
+        LDA & 89.47 & 93.55 & 74.36 & 82.86 \\
+        QDA & 89.47 & 90.91 & 76.92 & 83.33 \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Comparaison des métriques sur les données de test avec les features Perimeter et Smoothness.}
+    \label{tab:metrics_perimeter_smoothness}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
+        \midrule
+        LDA & 87.72 & 90.32 & 71.79 & 80.00 \\
+        QDA & 87.72 & 90.32 & 71.79 & 80.00 \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Comparaison des métriques sur les données de test avec les features Compactness et Fractal Dim}
+    \label{tab:metrics_compactness_fractal_dim}
+\end{minipage}
+
+\end{table}
+\textbf{Analyse géométrique :} On observe sur la Figure \ref{fig:decision_boundary_cancer_other_feares} pour les features \textbf{Compactness} et \textbf{Fractal Dim} que la frontière de décision de la QDA présente une courbure très faible, la rendant quasiment indiscernable de celle de la LDA.
+Mathématiquement, cela indique que les matrices de covariance des deux classes sont très proches ($\Sigma_0 \approx \Sigma_1$). 
+Dans cette configuration, le terme quadratique de l'équation discriminante tend vers zéro, réduisant le modèle QDA à un comportement quasi-linéaire, ce qui explique la similitude parfaite des métriques de performance dans la Table \ref{tab:metrics_compactness_fractal_dim}.
 
 \noindent\rule{\textwidth}{0.4pt}
-
-\paragraph{Dataset 2 :}MAGIC Gamma Telescope
+\newpage
+\paragraph{Dataset 2 :} MAGIC Gamma Telescope
 
 
 \begin{figure}[H]
@@ -814,7 +870,7 @@ Pour ce jeu de données, les résultats montrent de manière cohérente que le m
         \caption{Features : fSize vs fConc1}
     \end{subfigure}
 
-    \caption{Frontière de décision obtenue avec d'autre features.}
+    \caption{Frontière de décision obtenue avec d'autres features.}
     \label{fig:decision_boundary_magic_other_feares}
 \end{figure}
 
@@ -832,7 +888,8 @@ Pour ce jeu de données, les résultats montrent de manière cohérente que le m
         QDA & 72.21 & 71.45 & 94.03 & 81.20 \\
         \bottomrule
     \end{tabular}}
-    \label{tab:fasym_fdist_test_1}
+    \caption{Comparaison des métriques sur les données de test avec les features fLength et fWidth.}
+    \label{tab:metrics_flength_fwidth}
 \end{minipage}
 \hfill
 \begin{minipage}{0.48\textwidth}
@@ -846,7 +903,8 @@ Pour ce jeu de données, les résultats montrent de manière cohérente que le m
         QDA & 64.64 & 66.13 & 91.39 & 76.73 \\
         \bottomrule
     \end{tabular}}
-    \label{tab:fasym_fdist_test_2}
+    \caption{Comparaison des métriques sur les données de test avec les features fSize et fConc1}
+    \label{tab:metrics_fsize_fconc1}
 \end{minipage}
 
 \end{table}
@@ -882,7 +940,7 @@ ce qui permet d'évaluer plus finement les performances du modèle dans un probl
 4 & 0.880 & 0.923 \\
 \bottomrule
 \end{tabular}
-\caption{F1-scores obtenus sur le jeu de test pour différentes seeds (Breast Cancer).}
+\caption{F1-scores obtenus sur le jeu de test pour différentes seeds (Breast Cancer Wisconsin).}
 \label{tab:f1_seeds}
 \end{table}
 
@@ -910,7 +968,7 @@ En d'autres termes, pour le jeu de données \textit{Breast Cancer Wisconsin}, le
 \label{sec:sensibilite}
 
 Cette section vise à analyser la robustesse et la capacité de généralisation de l'Analyse Discriminante Linéaire face à différentes perturbations contrôlées des données d'apprentissage. On met aussi en évidence les phénomènes de sous-apprentissage/sur-apprentissage.
-
+% --- 3.4.1
 \subsubsection{Influence du volume de données d'apprentissage}
 
 Nous avons étudié l'évolution des performances de la LDA sur un jeu de test fixe en fonction de la taille du jeu d'apprentissage (de 10\% à 100\%), comme illustré par la Figure \ref{fig:learning_curves}. Les sous-ensembles sont sélectionnés de manière stratifiée afin de préserver les proportions de classes.
@@ -919,12 +977,12 @@ Nous avons étudié l'évolution des performances de la LDA sur un jeu de test f
     \centering
     \begin{subfigure}[b]{0.49\textwidth}
         \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/Learning_Curve_LDA_Breast_Cancer.png}
-        \caption{Breast Cancer}
+        \caption{Breast Cancer Wisconsin}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
         \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/Learning_Curve_LDA_MAGIC_Telescope.png}
-        \caption{MAGIC Telescope}
+        \caption{MAGIC Gamma Telescope}
     \end{subfigure}
     \caption{Courbes d'apprentissage LDA.}
     \label{fig:learning_curves}
@@ -932,13 +990,13 @@ Nous avons étudié l'évolution des performances de la LDA sur un jeu de test f
 
 Pour chaque sous-ensemble, une standardisation est effectuée exclusivement sur les données d'apprentissage correspondantes, puis appliquée au jeu de test, afin d'éviter toute fuite d'information.
 
-\paragraph{Breast Cancer.}
+\paragraph{Breast Cancer Wisconsin.}
 Les résultats montrent une augmentation rapide des performances dès les premiers pourcentages de données utilisées. L'accuracy et le F1-score atteignent rapidement un plateau autour de 95--96\%, indiquant que la LDA parvient à apprendre une frontière de décision stable avec un volume de données relativement limité. Ce comportement suggère une faible variance du modèle et une structure de données favorable à une séparation linéaire. On semble éviter un sur-apprentissage où le modèle se perdrait dans des détails non pertinents. 
 
 \paragraph{MAGIC Gamma Telescope.}
 À l'inverse, les performances sur le dataset MAGIC restent quasiment constantes quel que soit le volume de données utilisé. On est dans un cas de sous-apprentissage. L'ajout de données n'aide pas car le modèle est trop simple pour le problème, ce qui caractérise le sous-apprentissage. Cette stagnation indique que la limitation principale du modèle provient d'un biais de modélisation : la frontière de décision linéaire imposée par la LDA est insuffisante pour capturer la complexité intrinsèque des données, et l'ajout de nouvelles observations n'améliore pas significativement la performance. 
 
-
+% --- 3.4.2 ---
 \subsubsection{Robustesse au bruit sur les variables indépendantes}
 
 Nous avons évalué la robustesse de la LDA face à un bruit additif gaussien appliqué uniquement aux variables d'apprentissage (Figure \ref{fig:noise_features}). Afin de rendre l'analyse indépendante de l'échelle des variables, le bruit est généré proportionnellement à l'écart-type de chaque feature :
@@ -951,23 +1009,23 @@ où $\lambda$ contrôle l'intensité du bruit.
     \centering
     \begin{subfigure}[b]{0.49\textwidth}
         \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/Noise_features_LDA_Breast_Cancer.png}
-        \caption{Breast Cancer}
+        \caption{Breast Cancer Wisconsin}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
         \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/Noise_features_LDA_MAGIC_Telescope.png}
-        \caption{MAGIC Telescope}
+        \caption{MAGIC Gamma Telescope}
     \end{subfigure}
     \caption{Sensibilité au bruit sur les features.}
     \label{fig:noise_features}
 \end{figure}
 
 \paragraph{Analyse.}
-Pour le dataset Breast Cancer, la LDA montre une bonne robustesse aux faibles et moyens niveaux de bruit, avec une dégradation progressive des performances lorsque le bruit devient important. Cette robustesse s'explique par la forte redondance et la corrélation élevée entre les variables morphologiques, mise en évidence lors de l'analyse exploratoire.
+Pour le dataset Breast Cancer Wisconsin, la LDA montre une bonne robustesse aux faibles et moyens niveaux de bruit, avec une dégradation progressive des performances lorsque le bruit devient important. Cette robustesse s'explique par la forte redondance et la corrélation élevée entre les variables morphologiques, mise en évidence lors de l'analyse exploratoire.
 
 
 Sur le dataset MAGIC Gamma Telescope, l'ajout de bruit entraîne une diminution plus marquée et monotone des performances. Les corrélations entre variables étant plus faibles et plus hétérogènes, le signal discriminant est plus fragile face aux perturbations aléatoires.
-
+% --- 3.4.3
 \subsubsection{Robustesse au bruit sur la variable dépendante}
 
 Nous avons également étudié l'impact d'un bruit sur la variable dépendante via une stratégie de \textit{label flipping} (Figure \ref{fig:noise_labels}), consistant à inverser aléatoirement un pourcentage croissant des étiquettes d'apprentissage.
@@ -976,12 +1034,12 @@ Nous avons également étudié l'impact d'un bruit sur la variable dépendante v
     \centering
     \begin{subfigure}[b]{0.49\textwidth}
         \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/Noise_labels_LDA_Breast_Cancer.png}
-        \caption{Breast Cancer}
+        \caption{Breast Cancer Wisconsin}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.49\textwidth}
         \includegraphics[width=\textwidth]{images/Sensitivity_Robustness/Noise_labels_LDA_MAGIC_Telescope.png}
-        \caption{MAGIC Telescope}
+        \caption{MAGIC Gamma Telescope}
     \end{subfigure}
     \caption{Sensibilité au bruit sur les labels.}
     \label{fig:noise_labels}
@@ -990,7 +1048,7 @@ Nous avons également étudié l'impact d'un bruit sur la variable dépendante v
 \paragraph{Analyse.}
 Dans les deux jeux de données, les performances se dégradent fortement dès que le taux de labels corrompus dépasse 20--30\%. Cette chute rapide est attendue pour un modèle génératif, dont l'estimation des moyennes et des matrices de covariance dépend directement de la qualité des labels.
 
-Le phénomène est particulièrement marqué pour le dataset Breast Cancer, où la séparation initialement nette entre les classes est fortement perturbée par des erreurs d'étiquetage. Ces résultats soulignent la sensibilité intrinsèque de la LDA au bruit sur les labels et l'importance de disposer d'annotations fiables.
+Le phénomène est particulièrement marqué pour le dataset Breast Cancer Wisconsin, où la séparation initialement nette entre les classes est fortement perturbée par des erreurs d'étiquetage. Ces résultats soulignent la sensibilité intrinsèque de la LDA au bruit sur les labels et l'importance de disposer d'annotations fiables.
 
 
 
@@ -1011,7 +1069,7 @@ Comme observé dans l'analyse de sensibilité (Figure \ref{fig:learning_curves})
 
 \paragraph{Complexité et sur-apprentissage (QDA).}
 La QDA, plus flexible, nécessite l'estimation d'une matrice de covariance par classe. 
-Sur des jeux de données de dimension élevée et de taille modérée, comme \textit{Breast Cancer}, cette richesse paramétrique peut conduire à une instabilité des estimations et à un risque accru de sur-apprentissage (confirmé par la log-vraisemblance en Section \ref{sec:valid:generalisation}).
+Sur des jeux de données de dimension élevée et de taille modérée, comme \textit{Breast Cancer Wisconsin}, cette richesse paramétrique peut conduire à une instabilité des estimations et à un risque accru de sur-apprentissage (confirmé par la log-vraisemblance en Section \ref{sec:valid:generalisation}).
 
 \paragraph{Sensibilité aux valeurs extrêmes.}
 Enfin, les estimateurs du maximum de vraisemblance utilisés (moyennes et covariances empiriques) sont sensibles aux valeurs aberrantes, ce qui peut perturber l'estimation des densités de probabilité et déplacer la frontière de décision.
@@ -1031,18 +1089,18 @@ Les résultats obtenus montrent que les performances de ces modèles dépendent 
 \begin{itemize}
     \item Sur le jeu de données \textit{Breast Cancer Wisconsin}, caractérisé par des distributions relativement proches de la normalité et une séparation claire entre les classes, les méthodes LDA et QDA obtiennent d'excellentes performances. 
         \begin{itemize}
-            \item \textbf{QDA} se distingue particulièrement par un \textit{recall} parfait, ce qui est crucial dans un contexte de diagnostic médical où il est primordial de limiter les faux négatifs. 
-            \item \textbf{LDA} est légèrement moins performante en termes de \textit{recall}, elle offre une solution plus simple et plus stable, avec des résultats très proches similairement à \textbf{k-NN}.
+            \item \textbf{QDA} se distingue par un \textit{rappel} parfait ($100\%$) sur le jeu de test. Bien que la validation croisée suggère une légère variance (moyenne de $92.30\%$), cette capacité à maximiser le rappel reste un atout majeur dans un contexte médical où la priorité est de ne manquer aucun cas malin (faux négatifs).
+            \item \textbf{LDA}, bien que très légèrement moins performante en termes de rappel pur sur cet échantillon, offre une solution plus stable et moins sujette au sur-apprentissage, avec des résultats globaux compétitifs similaires à ceux du \textbf{k-NN}.
         \end{itemize}
 
-    \hspace{0.2cm}
+    \vspace{0.2cm}
 
     \item À l'inverse, sur le jeu de données \textit{MAGIC Gamma Telescope}, plus complexe et bruité, les performances des modèles discriminants sont plus limitées.
         \begin{itemize}
-            \item Les hypothèses de normalité et de séparation linéaire ou quadratique sont moins adaptées, ce qui explique des performances similaires entre \textbf{LDA} et \textbf{QDA}, mais inférieures à celles du \textbf{k-NN}. 
-            \item \textbf{k-NN} s'adapte mieux à la complexité des données et permet de capturer plus efficacement des frontières de décision non linéaires.
+            \item Les hypothèses de normalité et de frontières strictement linéaires ou quadratiques s'avèrent moins adaptées à la topologie réelle des données. Cela explique le plafonnement des performances de la \textbf{LDA} et de la \textbf{QDA} en dessous de celles du \textbf{k-NN}.
+            \item \textbf{k-NN} ($k=65$) tire ici son épingle du jeu grâce à sa nature non-paramétrique, lui permettant de capturer des frontières de décision locales et irrégulières que les ellipsoïdes rigides de la LDA/QDA ne peuvent modéliser.
         \end{itemize}
-    \end{itemize}
+\end{itemize}
 
 \paragraph{Les analyses de validation croisée et de log-vraisemblance} ont permis de compléter l'évaluation classique par des métriques de classification, 
 en apportant des informations sur la stabilité et la qualité probabiliste des modèles. 
