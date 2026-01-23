@@ -920,8 +920,9 @@ Pour ce jeu de données, les résultats montrent de manière cohérente que le m
 Afin d'évaluer si les différences de performances observées entre \textbf{LDA} et \textbf{k-NN} sont statistiquement significatives, 
 nous avons mené une comparaison basée sur plusieurs divisions indépendantes des données.
 
-Pour le jeu de données \textbf{Breast Cancer Wisconsin}, 5 seeds aléatoires distinctes ($[0, 1, 2, 3, 4]$) ont été utilisées 
+Pour les 2 jeux de données,  5 seeds aléatoires distinctes ($[0, 1, 2, 3, 4]$) ont été utilisées
 pour générer 5 divisions stratifiées indépendantes des données en ensembles d'entraînement (80\%) et de test (20\%). 
+
 Pour chaque division, les deux modèles (LDA et k-NN) ont été entraînés sur le même ensemble d'apprentissage et évalués sur le même ensemble de test. 
 
 Le F1-score a été choisi comme métrique principale car il combine à la fois la précision et le rappel, 
@@ -929,7 +930,10 @@ ce qui permet d'évaluer plus finement les performances du modèle dans un probl
 
 \begin{table}[H]
 \centering
-\begin{tabular}{cccc}
+
+\begin{subtable}[t]{0.48\textwidth}
+\centering
+\begin{tabular}{ccc}
 \toprule
 \textbf{Seed} & \textbf{F1 LDA} & \textbf{F1 k-NN} \\
 \midrule
@@ -940,28 +944,66 @@ ce qui permet d'évaluer plus finement les performances du modèle dans un probl
 4 & 0.880 & 0.923 \\
 \bottomrule
 \end{tabular}
-\caption{F1-scores obtenus sur le jeu de test pour différentes seeds (Breast Cancer Wisconsin).}
-\label{tab:f1_seeds}
+\caption{Breast Cancer Wisconsin}
+\label{tab:f1_seeds_cancer}
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.48\textwidth}
+\centering
+\begin{tabular}{ccc}
+\toprule
+\textbf{Seed} & \textbf{F1 LDA} & \textbf{F1 k-NN} \\
+\midrule
+0 & 0.842 & 0.878 \\
+1 & 0.844 & 0.882 \\
+2 & 0.846 & 0.883 \\
+3 & 0.844 & 0.883 \\
+4 & 0.846 & 0.884 \\
+\bottomrule
+\end{tabular}
+\caption{MAGIC Gamma Telescope}
+\label{tab:f1_seeds_magic}
+\end{subtable}
+
+\caption{Comparaison des F1-scores pour différentes seeds sur nos jeux de données.}
+\label{tab:f1_seeds_both}
 \end{table}
 
 Étant donné que les performances des deux modèles sont évaluées sur les mêmes partitions de données, 
 un \textbf{test t apparié} \cite{paired_t_test} de la librairie SciPy \cite{scipy} a été appliqué afin de comparer les F1-scores obtenus par la LDA et le k-NN. 
 Ce test permet de déterminer si la différence moyenne des performances entre les deux modèles est significativement différente de zéro.
 
-Le test statistique conduit aux résultats suivants :
-\[
-t = -2.04, \quad p = 0.11
-\]
-
 \begin{itemize}
     \item \textbf{Statistique $t$ :} indique à quel point les performances moyennes des deux modèles diffèrent.
     \item \textbf{\textit{p-value} :} indique si cette différence est suffisamment importante pour ne pas être attribuée au hasard.
 \end{itemize}
 
+
+%% Analyse des résultats statistiques CANCER
+\paragraph{Breast Cancer Wisconsin.}
+Le test statistique conduit aux résultats suivants :
+$$t = -2.04, \quad p = 0.11$$
+
 La \textit{p-value} étant supérieure au seuil de significativité usuel (à savoir $\alpha = 0.05$), l'hypothèse nulle ne peut pas être rejetée (i.e. nous n'avons pas assez de preuves pour dire que les deux modèles sont différents). 
 Cela signifie que la différence observée entre les performances de la LDA et du k-NN n'est pas statistiquement significative sur ce jeu de données.
 
 En d'autres termes, pour le jeu de données \textit{Breast Cancer Wisconsin}, les deux modèles obtiennent des performances globalement similaires en termes de F1-score, malgré de légères variations selon les divisions des données. Le choix entre la LDA et le k-NN peut donc se faire sur la base d'autres critères, comme la simplicité du modèle, sa facilité d'interprétation ou encore son coût de calcul.
+
+
+%% Analyse des résultats statistiques MAGIC TEL
+\paragraph{MAGIC Gamma Telescope.}
+Pour le jeu de données \textit{MAGIC Gamma Telescope}, le test t apparié conduit à des résultats très différents :
+$$t = -67.71, \quad p < 10^{-4}$$
+
+La \textit{p-value} obtenue est largement inférieure au seuil de significativité usuel ($\alpha = 0.05$). 
+L'hypothèse nulle est donc rejetée, ce qui indique que la différence de performances entre la LDA et le classifieur k-NN est statistiquement significative sur ce jeu de données.
+
+Dans l'ensemble des partitions testées, le classifieur k-NN obtient systématiquement des F1-scores supérieurs à ceux de la LDA, avec un écart stable et reproductible pour toutes les seeds considérées. 
+Cette supériorité s'explique par la nature plus complexe et plus bruitée du jeu de données MAGIC, pour lequel les hypothèses de normalité et de séparation linéaire sur lesquelles repose la LDA sont moins adaptées.
+
+À l'inverse, le classifieur k-NN ne repose sur aucune hypothèse de distribution et s'adapte plus efficacement à des frontières de décision non linéaires. 
+Ces résultats confirment que, dans le cas de ce jeu de données, le recours à un modèle plus flexible comme k-NN permet d'obtenir des performances significativement meilleures que celles de la LDA.
+
 
 % --- 3.4 ---
 \subsection{Analyse de sensibilité}
