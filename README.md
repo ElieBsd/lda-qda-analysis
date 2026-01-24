@@ -1,6 +1,6 @@
 # Projet 4 - Analyse Discriminante Linéaire et Quadratique
 
-Projet réalisé dans le cadre d’un enseignement universitaire.
+Projet réalisé dans le cadre du cours d'Intelligence Artificielle (13X005) de l'Université de Genève.
 
 ![Bannière](./assets/banner.png)
 
@@ -12,6 +12,12 @@ Projet réalisé dans le cadre d’un enseignement universitaire.
 - Agon Kolgeci
 
 ---
+
+## [Sujet](./subject.pdf)
+
+**Sujet :** [subject.pdf](./subject.pdf)
+
+Le sujet de ce projet, portant sur l’Analyse Discriminante Linéaire et Quadratique, a été fourni par le Professeur Stéphane Marchand-Maillet dans le cadre du cours d’Intelligence Artificielle.
 
 ## [Rapport](./rapport/rapport.pdf)
 
