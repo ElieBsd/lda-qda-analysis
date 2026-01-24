@@ -87,7 +87,9 @@ Nous appliquons ces méthodes à deux problèmes distincts :
 \subsection{Description des données d'apprentissage}
 \label{sec:datasets}
 
-Pour les deux jeux de données, les fichiers CSV ont été lus à l'aide de la bibliothèque \textit{pandas} \cite{pandas}, en tenant compte de spécifications particulières liées au format (présence de guillemets parasites). Les données ont été extraites par colonne et structurées correctement avant l'analyse. Dans les deux cas, le jeu de données a été divisé aléatoirement en 80\% pour l'entraînement et 20\% pour le test.  La fonction \text{train\_test\_split} de \text{scikit-learn} a été utilisée avec \text{random\_state} = 10 afin de garantir la reproductibilité des résultats.
+Pour les deux jeux de données, les fichiers CSV ont été lus à l'aide de la bibliothèque \textit{pandas} \cite{pandas}, en tenant compte de spécifications particulières liées au format (présence de guillemets parasites). Les données ont été extraites par colonne et structurées correctement avant l'analyse.  Après nettoyage et structuration des colonnes, les données ont été divisées en ensembles d'entraînement (80\% des données) et de test (20\%) selon le protocole détaillé dans la section \ref{sec:valid}.
+
+D'après la documentation officielle des deux jeux de données, \textbf{aucune valeur manquante} n'est attendue. Cette affirmation a été vérifiée après l'importation des données à l'aide de la méthode \texttt{isnull()}.
 
 \paragraph{Dataset 1 : Breast Cancer Wisconsin (Diagnostic)}
 Ce jeu de données~\cite{uci_bc} comprend $30$ variables continues (réelles) dérivées d'images numérisées. Ces variables sont structurées autour de $10$ caractéristiques fondamentales :
@@ -102,7 +104,6 @@ Pour chaque caractéristique, trois mesures statistiques ont été calculées : 
 
 La variable cible est binaire (M = Maligne, B = Bénigne). Pour les besoins de la modélisation, cette variable a été transformée en variable numérique :  $M$ (Maligne) $\rightarrow 1$ et $B$ (Bénigne) $\rightarrow 0$.
 
-D'après la documentation officielle du jeu de données, \textbf{aucune valeur manquante} n'est attendue. Cette affirmation a été vérifiée après l'importation des données à l'aide de la méthode \texttt{isnull()}.
 
 \paragraph{Dataset 2 : MAGIC Gamma Telescope}
 Ce jeu de données~\cite{uci_magic} comprend des mesures physiques (variables continues) pour classer des événements électromagnétiques.
@@ -111,9 +112,6 @@ La variable cible est binaire, distinguant les classes $g$ (\textit{gamma}, sign
 $g \rightarrow 1$ et $h \rightarrow 0$.
 
 Les variables indépendantes sont composées de $10$ variables continues, correspondant à différents paramètres décrivant la forme et la distribution spatiale des images. Toutes ces variables sont de type numérique continu.
-
-Selon la documentation officielle, aucune valeur manquante n'est attendue dans ce jeu de données. Cette information a été confirmée par une vérification après importation à l'aide de la méthode \texttt{isnull()}.
-
 
 
 
@@ -154,8 +152,7 @@ Ces observations suggèrent qu'une normalisation ou une standardisation des donn
 Dans l'ensemble d'entraînement, la classe \textit{gamma} (signal) représente environ $65\,\%$, tandis que la classe \textit{hadron} (bruit de fond) représente environ $35\,\%$. Les étiquettes sont donc modérément déséquilibrées, ce qui est conforme à la documentation précisant que la classe \textit{hadron} est sous-représentée pour des raisons techniques.
 
 \paragraph{Présence d'outliers}
-L'analyse met en évidence des valeurs extrêmes pour certaines variables (par exemple \texttt{fLength}, \texttt{fWidth}, \texttt{fAsym} ou \texttt{fM3Long}). Bien que ces \textit{outliers} soient statistiquement marqués, ils restent physiquement plausibles car ils correspondent à des événements énergétiques rares. Par conséquent, aucune suppression d'individus n'a été effectuée à ce stade de l'étude.
-
+L'analyse met en évidence des valeurs extrêmes pour certaines variables (par exemple \texttt{fLength}, \texttt{fWidth}, \texttt{fAsym} ou \texttt{fM3Long}). Bien que ces \textit{outliers} soient statistiquement marqués, ils restent physiquement plausibles car ils correspondent à des événements énergétiques rares. 
 
 
 % --- 2.3 ---
