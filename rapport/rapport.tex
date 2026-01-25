@@ -702,33 +702,34 @@ La méthode k-NN, de nature \textbf{non paramétrique}, s'adapte ici plus effica
 % 3.3.3
 \subsubsection{Comparaison entre l'implémentation SciKit et notre implémentation}
 \label{sec:scikit}
-% TABLEAU RESULTAT cv CANCER
+
+% TABLEAU RESULTAT CV CANCER
 \begin{table}[H]
 \centering
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDAfromScratch & 96.49 & 100.00 & 89.74 & 94.59 \\
-LDASciKit & 96.49 & 100.00 & 89.74 & 94.59 \\
+LDAfromScratch & 95.16 & 98.67 & 88.24 & 93.14 \\
+LDASciKit & 95.16 & 98.67 & 88.24 & 93.11 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset Breast Cancer Wisconsin.}
+\caption{Comparaison des métriques moyennes en validation croisée (5 plis) sur le dataset Breast Cancer Wisconsin.}
 \label{tab:results_cancer_scitkit}
 \end{table}
 
-% TABLEAU RESULTAT cv CANCER
+% TABLEAU RESULTAT CV MAGIC TELESCOPE
 \begin{table}[H]
 \centering
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDAfromScratch & 77.71 & 77.99 & 90.65 & 83.84 \\
-LDASciKit & 77.68 & 77.98 & 90.61 & 83.82 \\
+LDAfromScratch & 78.14 & 78.90 & 90.49 & 84.30 \\
+LDASciKit & 78.14 & 78.90 & 90.49 & 84.30 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
+\caption{Comparaison des métriques moyennes en validation croisée (5 plis) sur le dataset MAGIC Gamma Telescope.}
 \label{tab:results_telescope_scitkit}
 \end{table}
 
@@ -740,7 +741,7 @@ Les résultats obtenus avec notre implémentation de l'analyse discriminante lin
 \subsubsection{Visualisation des Frontières de Décision}
 \label{sec:decision_boundary}
 L'implémentation est inspirée de la documentation scikit-learn~\cite{scikit_learn_lda_qda_example}. Les figures illustrent les frontières de décision ainsi que les ellipsoïdes de covariance associées aux classes pour les modèles d'analyse discriminante linéaire (LDA) et quadratique (QDA). Les ellipsoïdes représentent deux écarts-types autour de la moyenne de chaque classe et fournissent une visualisation de la dispersion des données. Dans le cas de LDA, une matrice de covariance partagée est estimée, ce qui se traduit par des ellipsoïdes identiques pour toutes les classes et des frontières de décision linéaires. À l'inverse, QDA estime une matrice de covariance spécifique à chaque classe, conduisant à des ellipsoïdes de tailles et d'orientations distinctes, ainsi qu'à des frontières de décision non linéaires.
-\paragraph{Dataset 1 :}Breast Cancer Wisconsin (Diagnostic)
+\paragraph{Dataset 1 :} Breast Cancer Wisconsin (Diagnostic)
 
 \begin{figure}[H]
     \centering
