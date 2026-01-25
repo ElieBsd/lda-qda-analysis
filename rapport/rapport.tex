@@ -654,48 +654,50 @@ Sur le jeu de données \textbf{MAGIC Gamma Telescope}, les deux modèles affiche
 
 \subsubsection{Analyse des résultats avec la validation croisée}
 \label{sec:resultat_cv}
-% TABLEAU RESULTAT cv CANCER
+
+% TABLEAU RESULTAT CV CANCER
 \begin{table}[H]
 \centering
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 95.82 & 98.73 & 90.17 & 94.22 \\
+LDA & 95.16 & 98.67 & 88.24 & 93.14 \\
 QDA & 95.60 & 95.98 & 92.49 & 94.13 \\
-k-NN ($k=3$) & 96.48 & 99.41 & 91.36 & 95.17 \\
+k-NN ($k=5$) & 95.38 & 96.88 & 90.59 & 93.56 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset Breast Cancer Wisconsin.}
+\caption{Comparaison des métriques moyennes en validation croisée (5 plis) sur le dataset Breast Cancer Wisconsin.}
 \label{tab:results_cv_cancer}
 \end{table}
 
-% TABLEAU RESULTAT cv Telescope
+% TABLEAU RESULTAT CV MAGIC TELESCOPE
 \begin{table}[H]
 \centering
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 78.61 & 79.34 & 90.80 & 84.68 \\
+LDA & 78.14 & 78.90 & 90.49 & 84.30 \\
 QDA & 78.51 & 77.52 & 94.36 & 85.11 \\
-k-NN ($k=65$) & 82.55 & 80.45 & 96.70 & 87.83 \\
+k-NN ($k=65$) & 81.58 & 79.39 & 96.69 & 87.19 \\
 \bottomrule
 \end{tabular}
-\caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
+\caption{Comparaison des métriques moyennes en validation croisée (5 plis) sur le dataset MAGIC Gamma Telescope.}
 \label{tab:results_cv_telescope}
 \end{table}
 
 En considérant les performances moyennes issues de la \textbf{validation croisée}, nous obtenons une estimation plus fiable des capacités de généralisation ainsi que de la \textbf{stabilité} des différents modèles, en comparaison avec le classifieur de référence \textbf{k-NN}. Ces résultats confirment les observations réalisées sur l'ensemble de test.
 
 Pour le jeu de données \textbf{Breast Cancer Wisconsin}, les trois modèles présentent des performances globalement similaires :
-le classifieur \textbf{k-NN} est légèrement supérieur en termes d'accuracy, précision et F1-score, à l'exception du \textbf{rappel} pour lequel le modèle \textbf{QDA} obtient les meilleurs résultats.
+le classifieur \textbf{k-NN} est légèrement supérieur en termes d'accuracy et de F1-score (Accuracy de 95.38\% et F1-score de 93.56\%), tandis que la \textbf{LDA} conserve la meilleure précision (98.67\%).
+En revanche, le \textbf{rappel} est maximisé par le modèle \textbf{QDA} (92.49\%), indiquant une meilleure capacité à détecter les cas positifs.
 Ce jeu de données étant caractérisé par une structure bien définie (distributions proches de la normalité, bruit limité), les hypothèses de la \textbf{modélisation gaussienne} sont globalement satisfaites. Ceci explique la robustesse observée des modèles LDA et QDA.
 \vspace{0.2cm}
 
 À l'inverse, le jeu de données \textbf{MAGIC Gamma Telescope} présente une structure complexe et bruitée, avec des distributions s'écartant significativement de la normalité et des frontières de décision non linéaires.
-Dans ce contexte, les modèles LDA et QDA montrent leurs limites face à des hypothèses statistiques trop restrictives.
-La méthode k-NN, de nature \textbf{non paramétrique}, s'adapte ici plus efficacement à la complexité intrinsèque des données, ce qui se traduit par des performances supérieures (notamment pour le rappel et le F1-score).
+Dans ce contexte, les modèles LDA et QDA montrent leurs limites face à des hypothèses statistiques trop restrictives, avec des performances en validation croisée inférieures à celles de k-NN.
+La méthode k-NN, de nature \textbf{non paramétrique}, s'adapte ici plus efficacement à la complexité intrinsèque des données, ce qui se traduit par des performances supérieures, notamment en termes de rappel (96.69\%) et de F1-score (87.19\%).
 
 % 3.3.3
 \subsubsection{Comparaison entre l'implémentation SciKit et notre implémentation}
