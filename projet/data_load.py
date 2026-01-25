@@ -113,6 +113,7 @@ def split_data(X, y, test_size=0.2, random_state=10):
     return train_test_split(
         X,
         y,
+        stratify=y, # ICI on stratifie le découpage initial pour pas perde notre 65%/35%
         test_size=test_size,
         random_state=random_state
     )
