@@ -750,7 +750,6 @@ L'implémentation est inspirée de la documentation scikit-learn~\cite{scikit_le
     \label{fig:decision_boundary_cancer_radius_texture}
 \end{figure}
 
-
 On observe que, sur l'ensemble d'entraînement, QDA ajuste plus finement la séparation entre les classes, tandis que sur l'ensemble de test, cette flexibilité supplémentaire peut entraîner une légère sensibilité aux points proches de la frontière. Ces visualisations mettent en évidence le compromis biais–variance entre LDA, plus contraint mais stable, et QDA, plus flexible mais potentiellement plus sensible aux variations locales des données.
 
 \begin{table}[H]
@@ -759,8 +758,8 @@ On observe que, sur l'ensemble d'entraînement, QDA ajuste plus finement la sép
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 82.46 & 78.79 & 66.67 & 72.22 \\
-QDA & 83.33 & 77.78 & 71.79 & 74.67 \\
+LDA & 89.47 & 91.67 & 78.57 & 84.62 \\
+QDA & 89.47 & 89.47 & 80.95 & 85.00 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur les données de test avec les features Radius et Texture.}
@@ -796,8 +795,8 @@ QDA & 83.33 & 77.78 & 71.79 & 74.67 \\
         \toprule
         \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
         \midrule
-        LDA & 89.47 & 93.55 & 74.36 & 82.86 \\
-        QDA & 89.47 & 90.91 & 76.92 & 83.33 \\
+        LDA & 93.86 & 97.30 & 85.71 & 91.14 \\
+        QDA & 93.86 & 94.87 & 88.10 & 91.36 \\
         \bottomrule
     \end{tabular}}
     \caption{Comparaison des métriques sur les données de test avec les features Perimeter et Smoothness.}
@@ -828,7 +827,6 @@ Dans cette configuration, le terme quadratique de l'équation discriminante tend
 \newpage
 \paragraph{Dataset 2 :} MAGIC Gamma Telescope
 
-
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Telescope_fAsym_vs_fDist.png}
@@ -844,8 +842,8 @@ Pour ce jeu de données, les frontières de décision obtenues apparaissent moin
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 67.30 & 66.57 & 97.90 & 79.25 \\
-QDA & 68.01 & 68.50 & 92.30 & 78.64 \\
+LDA & 67.88 & 67.47 & 97.40 & 79.72 \\
+QDA & 67.88 & 69.08 & 91.32 & 78.66 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur les données de test avec les features fAsym et fDist.}
@@ -883,8 +881,8 @@ Pour ce jeu de données, les résultats montrent de manière cohérente que le m
         \toprule
         \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
         \midrule
-        LDA & 71.16 & 70.05 & 95.71 & 80.90 \\
-        QDA & 72.21 & 71.45 & 94.03 & 81.20 \\
+        LDA & 71.79 & 71.02 & 95.42 & 81.43 \\
+        QDA & 72.71 & 72.40 & 93.59 & 81.64 \\
         \bottomrule
     \end{tabular}}
     \caption{Comparaison des métriques sur les données de test avec les features fLength et fWidth.}
@@ -898,8 +896,8 @@ Pour ce jeu de données, les résultats montrent de manière cohérente que le m
         \toprule
         \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
         \midrule
-        LDA & 63.70 & 64.93 & 93.74 & 76.72 \\
-        QDA & 64.64 & 66.13 & 91.39 & 76.73 \\
+        LDA & 65.33 & 66.41 & 94.12 & 77.87 \\
+        QDA & 65.85 & 67.07 & 92.98 & 77.93 \\
         \bottomrule
     \end{tabular}}
     \caption{Comparaison des métriques sur les données de test avec les features fSize et fConc1}
