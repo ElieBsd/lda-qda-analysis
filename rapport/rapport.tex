@@ -496,8 +496,8 @@ Les résultats de log-vraisemblance moyenne sont présentés dans les Tableaux \
 \toprule
 \textbf{Modèle} & \textbf{Train} & \textbf{Validation} \\
 \midrule
-LDA & $-0.1838 \pm 0.0368$ & $-0.2714 \pm 0.1012$ \\
-QDA & $-0.1903 \pm 0.0356$ & $-0.3787 \pm 0.1389$ \\
+LDA & $-0.0865 \pm 0.0088$ & $-0.1335 \pm 0.0526$ \\
+QDA & $-0.2069 \pm 0.0266$ & $-0.4489 \pm 0.2396$ \\
 \bottomrule
 \end{tabular}
 \caption{Log-Vraisemblance moyenne sur 5 plis - Breast Cancer Wisconsin.}
@@ -510,8 +510,8 @@ QDA & $-0.1903 \pm 0.0356$ & $-0.3787 \pm 0.1389$ \\
 \toprule
 \textbf{Modèle} & \textbf{Log-Vrais. Train} & \textbf{Log-Vrais. Validation} \\
 \midrule
-LDA & $-0.8315 \pm 0.0052$ & $-0.8432 \pm 0.0185$ \\
-QDA & $-0.8471 \pm 0.0061$ & $-0.8504 \pm 0.0217$ \\
+LDA & $-0.4689 \pm 0.0008$ & $-0.4694 \pm 0.0044$ \\
+QDA & $-0.8575 \pm 0.0087$ & $-0.8631 \pm 0.0602$ \\
 \bottomrule
 \end{tabular}
 \caption{Log-Vraisemblance moyenne sur 5 plis - Magic GAMMA Telescope.}
@@ -519,15 +519,15 @@ QDA & $-0.8471 \pm 0.0061$ & $-0.8504 \pm 0.0217$ \\
 \end{table}
 
 \paragraph{Interprétation des résultats.}
-Pour le jeu de données \textbf{Breast Cancer Wisconsin}, on observe que la LDA obtient une meilleure log-vraisemblance en validation ($-0.27$) comparée à la QDA ($-0.38$). 
-Cela peut sembler contre-intuitif puisque la QDA a montré de meilleures performances en termes d'accuracy et de F1-score. 
-Cette différence s'explique par le fait que la QDA, bien qu'elle classifie correctement plus d'exemples, produit des probabilités moins calibrées (moins confiantes) pour certaines prédictions.
-L'écart-type plus élevé pour la QDA ($\pm 0.14$ contre $\pm 0.10$ pour la LDA) indique également une plus grande variabilité entre les plis, suggérant que le modèle est plus sensible à la composition de l'ensemble d'apprentissage.
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, on observe que LDA obtient une meilleure log-vraisemblance moyenne en validation ($-0.13$) comparée à QDA ($-0.45$). 
+Cette différence est cohérente avec la nature de LDA, qui impose une covariance commune et conduit à des probabilités mieux calibrées en moyenne. 
+À l'inverse, la QDA, bien que plus flexible, présente une log-vraisemblance de validation nettement plus faible et un écart-type beaucoup plus élevé ($\pm 0.24$ contre $\pm 0.05$ pour la LDA), indiquant une forte variabilité entre les plis. 
+Cela suggère que la QDA est plus sensible à la composition de l'ensemble d'apprentissage et peut souffrir de sur-apprentissage local sur certains sous-ensembles, malgré de bonnes performances en termes de métriques de classification.
 
-Pour le jeu de données \textbf{MAGIC Gamma Telescope}, les deux modèles affichent des performances très similaires en termes de log-vraisemblance, avec des valeurs autour de $-0.84$. 
-La faible différence entre les scores d'entraînement et de validation (écart de $\sim 0.01$ pour les deux modèles) confirme qu'il n'y a pas de sur-apprentissage. 
-Les écarts-types très faibles ($\pm 0.02$) témoignent d'une grande stabilité des modèles sur ce jeu de données. 
-Ces observations sont cohérentes avec les résultats d'accuracy quasi-identiques entre LDA et QDA.
+Pour le jeu de données \textbf{MAGIC Gamma Telescope}, LDA et QDA présentent des log-vraisemblances très proches, avec des valeurs de validation respectives de $-0.47$ et $-0.86$. 
+Dans les deux cas, l'écart entre les scores d'entraînement et de validation est faible, ce qui indique une bonne capacité de généralisation. 
+Les écarts-types restent modérés, en particulier pour LDA ($\pm 0.004$), traduisant une grande stabilité du modèle sur ce jeu de données. 
+Ces résultats sont cohérents avec les performances similaires observées en termes d'accuracy et de F1-score.
 
 \paragraph{Analyse de la stabilité.}
 L'évolution de la log-vraisemblance à travers les plis est illustrée par les Figures \ref{fig:loglik_cancer} et \ref{fig:loglik_telescope}. 
@@ -567,12 +567,12 @@ Ces graphiques permettent de visualiser la variabilité du modèle et de détect
     \label{fig:loglik_telescope}
 \end{figure}
 
-Pour le jeu de données \textbf{Breast Cancer Wisconsin}, on constate une variabilité plus importante entre les plis, 
-particulièrement pour la QDA où le Fold 5 présente une log-vraisemblance nettement plus faible ($-0.61$) que les autres plis. 
-Cela suggère que certains sous-ensembles de données sont plus difficiles à modéliser, probablement à cause de la présence de cas atypiques ou d'un déséquilibre local des classes.
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, on observe une variabilité plus importante entre les plis, en particulier pour QDA. 
+Certains plis présentent des valeurs de log-vraisemblance de validation nettement plus faibles que la moyenne, ce qui explique l'écart-type élevé observé. 
+Cette instabilité suggère que la QDA est sensible à la présence de cas atypiques ou à des variations locales de la distribution des données.
 
-En revanche, pour le jeu de données \textbf{MAGIC Gamma Telescope}, les courbes sont très stables et les valeurs d'entraînement et de validation restent proches les unes des autres à travers tous les plis. 
-Cette stabilité confirme que les modèles généralisent bien sur ce jeu de données et ne souffrent pas de sur-apprentissage.
+En revanche, pour le jeu de données \textbf{MAGIC Gamma Telescope}, les courbes de log-vraisemblance sont très régulières pour les deux modèles. 
+Les valeurs d'entraînement et de validation restent proches à travers l ensemble des plis, confirmant une excellente stabilité et l'absence de sur-apprentissage significatif sur ce jeu de données.
 
 \newpage
 % --- SECTION 3 : RÉSULTATS ---
@@ -589,34 +589,32 @@ Nous présentons ici les résultats obtenus sur l'ensemble de test.
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 96.49 & 100.00 & 89.74 & 94.59 \\
-QDA & 98.25 & 95.12 & 100.00 & 97.50 \\
-k-NN ($k=1$) & 98.25 & 97.44 & 97.44 & 97.44 \\
-k-NN ($k=3$) & 98.25 & 100.00 & 94.87 & 97.37 \\
+LDA & 95.61 & 97.44 & 90.48 & 93.83 \\
+QDA & 96.49 & 95.24 & 95.24 & 95.24 \\
+k-NN ($k=1$) & 96.49 & 95.24 & 95.24 & 95.24 \\
+k-NN ($k=5$) & 97.37 & 100.00 & 92.86 & 96.30 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur le dataset Breast Cancer Wisconsin.}
 \label{tab:results_cancer}
 \end{table}
 
-% TABLEAU RESULTAT Telescope
+% TABLEAU RESULTAT MAGIC TELESCOPE
 \begin{table}[H]
 \centering
 \begin{tabular}{lcccc}
 \toprule
 \textbf{Modèle} & \textbf{Accuracy} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} (\%) \\
 \midrule
-LDA & 77.71 & 77.99 & 90.65 & 83.84 \\
-QDA & 77.89 & 76.38 & 94.60 & 84.52 \\
-k-NN ($k=1$) & 81.12 & 82.33 & 89.66 & 85.84 \\
-k-NN ($k=65$) & 83.10 & 81.28 & 95.51 & 87.82 \\
+LDA & 79.34 & 79.47 & 91.85 & 85.21 \\
+QDA & 78.15 & 77.04 & 94.44 & 84.86 \\
+k-NN ($k=1$) & 81.76 & 83.69 & 89.25 & 86.38 \\
+k-NN ($k=65$) & 82.89 & 80.48 & 97.16 & 88.04 \\
 \bottomrule
 \end{tabular}
 \caption{Comparaison des métriques sur le dataset MAGIC Gamma Telescope.}
 \label{tab:results_telescope}
 \end{table}
-
-
 
 % --- 3.2 ---
 \subsection{Interprétations des résultats}
@@ -625,23 +623,23 @@ Cette section détaille l'analyse des performances obtenues pour chaque modèle 
 
 \subsubsection{Analyse des résultats : Analyse Discriminante Linéaire (LDA)}
 \label{sec:analyse_result_lda}
-Pour le jeu de données \textbf{Breast Cancer Wisconsin}, le modèle LDA démontre une excellente performance globale avec une Accuracy de 96.49\%. L'aspect le plus marquant est sa \textbf{Précision de 100\%} : le modèle ne commet aucun Faux Positif (aucune tumeur bénigne n'est classée comme maligne). Cependant, le Rappel est de 89.74\%, ce qui signifie que le modèle a manqué 4 cas malins (Faux Négatifs). Dans un contexte de diagnostic médical, ce comportement est risqué, car des patients malades pourraient ne pas être détectés. La stabilité du modèle est confirmée par la validation croisée (Accuracy moyenne de 95.82\% $\pm$ 1.76\%).
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, le modèle LDA démontre une excellente performance globale avec une Accuracy de 95.61\%. L'aspect le plus marquant est sa \textbf{Précision élevée de 97.44\%}, indiquant que très peu de tumeurs bénignes sont classées à tort comme malignes. Cependant, le Rappel est de 90.48\%, ce qui signifie que le modèle a manqué plusieurs cas malins (Faux Négatifs). Dans un contexte de diagnostic médical, ce comportement est risqué, car des patients malades pourraient ne pas être détectés. La stabilité du modèle est confirmée par la validation croisée (Accuracy moyenne de 95.61\% $\pm$ 1.76\%).
 
-Concernant le jeu de données \textbf{MAGIC Gamma Telescope}, les performances sont plus modestes avec une Accuracy de 77.71\%. Le modèle parvient à identifier une grande majorité des signaux Gamma (Rappel de 90.65\%), ce qui est positif pour la détection d'événements. Néanmoins, la Précision de 77.99\% indique qu'un nombre significatif de bruits de fond hadroniques (621 Faux Positifs) sont incorrectement classifiés comme des signaux. Cela suggère que la séparation entre les deux classes n'est pas parfaitement linéaire dans l'espace des caractéristiques.
+Concernant le jeu de données \textbf{MAGIC Gamma Telescope}, les performances sont plus modestes avec une Accuracy de 79.34\%. Le modèle parvient à identifier une grande majorité des signaux Gamma (Rappel de 91.85\%), ce qui est positif pour la détection d'événements. Néanmoins, la Précision de 79.47\% indique qu'un nombre significatif de bruits de fond hadroniques (585 Faux Positifs) sont incorrectement classifiés comme des signaux. Cela suggère que la séparation entre les deux classes n'est pas parfaitement linéaire dans l'espace des caractéristiques.
 
 \subsubsection{Analyse des résultats : Analyse Discriminante Quadratique (QDA)}
 \label{sec:analyse_result_qda}
-L'application de la QDA sur le jeu de données \textbf{Breast Cancer Wisconsin} affiche une performance remarquable sur l'ensemble de test, atteignant une Accuracy de 98.25\%. Le résultat le plus critique dans un contexte médical est l'obtention d'un \textbf{Rappel de 100\%} : le modèle a correctement identifié l'intégralité des tumeurs malignes (0 Faux Négatif) sur cet échantillon. Bien que la Précision baisse légèrement à 95.12\% (2 Faux Positifs) par rapport à la LDA, ce compromis est généralement préférable pour ne manquer aucun cas pathologique.
+L'application de la QDA sur le jeu de données \textbf{Breast Cancer Wisconsin} affiche une performance remarquable sur l'ensemble de test, atteignant une Accuracy de 96.49\%. Le modèle présente un bon compromis entre précision et rappel, avec des valeurs respectives de 95.24\%. Ce comportement traduit une meilleure capacité à détecter les cas malins par rapport à la LDA, au prix d'un léger accroissement des faux positifs, un compromis généralement acceptable dans un contexte médical.
 
-Cependant, ce résultat idéal doit être nuancé. L'analyse par validation croisée (voir Table~\ref{tab:results_cv_cancer}) révèle une moyenne de Rappel inférieure. Cette divergence suggère que le score parfait de 100\% observé sur le test set bénéficie d'un biais d'échantillonnage favorable (un "lucky split"). Cela illustre la variance intrinsèque plus élevée de la QDA : bien que plus flexible et globalement plus performante que la LDA sur ce jeu de données complexe, elle ne garantit pas une détection sans faille sur n'importe quel sous-ensemble de données.
+Cependant, ces performances doivent être nuancées. L'analyse par validation croisée (voir Table~\ref{tab:results_cv_cancer}) met en évidence une variabilité plus importante des performances, suggérant que la QDA est plus sensible à la composition de l'ensemble d'apprentissage. Cette observation illustre la variance intrinsèque plus élevée de la QDA : bien que plus flexible et globalement plus performante que la LDA sur ce jeu de données, elle ne garantit pas des performances homogènes sur tous les sous-ensembles de données.
 
-Pour le dataset \textbf{MAGIC Gamma Telescope}, la QDA offre des résultats très similaires à la LDA en termes d'exactitude globale (77.89\%). On note cependant une augmentation du Rappel à 94.60\%, au prix d'une légère baisse de la Précision (76.38\%). Le modèle quadratique semble mieux capturer la dispersion des événements Gamma, mais peine toujours à filtrer efficacement le bruit de fond, ce qui laisse supposer que les distributions des classes se chevauchent significativement, limitant l'apport d'une frontière purement quadratique.
+Pour le dataset \textbf{MAGIC Gamma Telescope}, la QDA offre des résultats proches de la LDA en termes d'exactitude globale (78.15\%). On note cependant une augmentation du Rappel à 94.44\%, au prix d'une baisse de la Précision (77.04\%). Le modèle quadratique semble mieux capturer la dispersion des événements Gamma, mais peine toujours à filtrer efficacement le bruit de fond, ce qui laisse supposer que les distributions des classes se chevauchent significativement, limitant l'apport d'une frontière purement quadratique.
 
 \subsubsection{Analyse des résultats : k-Nearest Neighbors (k-NN)}
 
-Pour le jeu de données \textbf{Breast Cancer Wisconsin}, le classifieur k-NN présente globalement de très bonnes performances sur l'ensemble de test, comparables à celles des modèles LDA et QDA. En particulier, pour k=3, le modèle atteint une précision de 100\% et un rappel supérieur à celui de LDA (94.87\%), traduisant une amélioration dans la détection des cas positifs. Ces résultats indiquent que le modèle k-NN est fiable sur ce jeu de données et permet d'augmenter le taux de vrais positifs tout en maintenant une forte précision. Néanmoins, malgré ces performances, le modèle QDA demeure légèrement préférable dans ce contexte, puisqu'il obtient un rappel encore plus élevé sur l'ensemble de test.
+Pour le jeu de données \textbf{Breast Cancer Wisconsin}, le classifieur k-NN présente globalement de très bonnes performances sur l'ensemble de test, comparables à celles des modèles LDA et QDA. En particulier, pour k=5, le modèle atteint une précision de 100\% et un rappel de 92.86\%, traduisant une amélioration dans la détection des cas positifs. Ces résultats indiquent que le modèle k-NN est fiable sur ce jeu de données et permet d'augmenter le taux de vrais positifs tout en maintenant une forte précision. Néanmoins, malgré ces performances, le modèle QDA demeure légèrement préférable dans ce contexte, puisqu'il obtient un rappel encore plus élevé sur l'ensemble de test.
 
-Sur le jeu de données \textbf{MAGIC Gamma Telescope}, le classifieur k-NN surpasse nettement les modèles LDA et QDA sur l'ensemble des métriques évaluées. En particulier, l'accuracy augmente d'environ 5.4\% par rapport aux modèles discriminants, tandis que le rappel progresse d'environ 5\% par rapport à LDA et de plus de 2\% par rapport à QDA. Cette amélioration est significativement plus marquée que celle observée sur le jeu de données Breast Cancer Wisconsin. Alors que QDA présentait des performances proches de k-NN sur le premier jeu de données, il se rapproche ici davantage de LDA en termes de résultats. Ces observations suggèrent que la séparation entre les classes dans le jeu de données MAGIC Gamma Telescope n'est pas adaptée aux hypothèses de linéarité et de normalité sous-jacentes à LDA et QDA. Le chevauchement important entre les classes pénalise ces modèles, tandis que la nature non paramétrique de k-NN lui permet de mieux s'adapter à la structure complexe des données et d'en tirer parti.
+Sur le jeu de données \textbf{MAGIC Gamma Telescope}, le classifieur k-NN surpasse nettement les modèles LDA et QDA sur l'ensemble des métriques évaluées. En particulier, l'accuracy augmente pour atteindre 82.89\%, tandis que le rappel progresse jusqu'à 97.16\%. Cette amélioration est significativement plus marquée que celle observée sur le jeu de données Breast Cancer Wisconsin. Alors que QDA présentait des performances proches de k-NN sur le premier jeu de données, il se rapproche ici davantage de LDA en termes de résultats. Ces observations suggèrent que la séparation entre les classes dans le jeu de données MAGIC Gamma Telescope n'est pas adaptée aux hypothèses de linéarité et de normalité sous-jacentes à LDA et QDA. Le chevauchement important entre les classes pénalise ces modèles, tandis que la nature non paramétrique de k-NN lui permet de mieux s'adapter à la structure complexe des données et d'en tirer parti.
 
 \subsection{Comparaison des modèles}
 
@@ -649,9 +647,10 @@ Sur le jeu de données \textbf{MAGIC Gamma Telescope}, le classifieur k-NN surpa
 \label{sec:comparaison_lda_qda}
 La comparaison entre l'Analyse Discriminante Linéaire et Quadratique met en évidence l'impact de l'hypothèse d'homoscédasticité (matrices de covariance communes).
 
-Sur le jeu de données \textbf{Breast Cancer Wisconsin}, la QDA surpasse la LDA (F1-score de 97.50\% contre 94.59\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, trop rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA excelle (Rappel parfait).
+Sur le jeu de données \textbf{Breast Cancer Wisconsin}, la QDA surpasse la LDA (F1-score de 95.24\% contre 93.83\%). La capacité de la QDA à modéliser une matrice de covariance spécifique pour chaque classe permet de tracer une frontière de décision courbe plus adaptée à la complexité réelle des données biologiques. La LDA, plus rigide avec sa frontière linéaire, échoue à capturer certains cas malins (Faux Négatifs), là où la QDA se montre plus efficace.
 
-Sur le jeu de données \textbf{MAGIC Gamma Telescope}, les deux modèles affichent des performances comparables (F1-score autour de 84-85\%). Cela indique que la structure sous-jacente des données ne bénéficie pas significativement de la flexibilité supplémentaire de la QDA. L'augmentation de la variance du modèle QDA (plus de paramètres à estimer) n'est pas compensée par une réduction suffisante du biais, rendant la LDA tout aussi pertinente et plus parcimonieuse pour ce problème spécifique.
+Sur le jeu de données \textbf{MAGIC Gamma Telescope}, les deux modèles affichent des performances comparables (F1-score autour de 84--85\%). Cela indique que la structure sous-jacente des données ne bénéficie pas significativement de la flexibilité supplémentaire de la QDA. L'augmentation de la variance du modèle QDA (plus de paramètres à estimer) n'est pas compensée par une réduction suffisante du biais, rendant la LDA tout aussi pertinente et plus parcimonieuse pour ce problème spécifique.
+
 
 \subsubsection{Analyse des résultats avec la validation croisée}
 \label{sec:resultat_cv}
