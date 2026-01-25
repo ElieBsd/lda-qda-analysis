@@ -425,11 +425,11 @@ Ce pseudo-code met bien en évidence la différence de coût computationnel : co
 \subsubsection{Classifieur k-NN}
 \label{sec:knn}
 
-Dans cette analyse, nous avons utilisé le classifieur k-Nearest Neighbors (k-NN) de la librairie Scikit-learn~\cite{scikit_learn_knn} pour établir une ligne de base comparative non-paramétrique. 
-Ce modèle attribue la classe d'un nouvel échantillon par \textbf{vote majoritaire} parmi ses $k$ plus proches voisins, calculés selon la \textbf{distance Euclidienne} dans l'espace des variables standardisées.
+Dans cette analyse, nous avons utilisé le classifieur k-Nearest Neighbors (k-NN) de la librairie Scikit-learn~\cite{scikit_learn_knn} comme modèle de référence. 
+Ce modèle attribue la classe d'un nouvel échantillon par vote majoritaire parmi ses $k$ plus proches voisins, calculés selon la distance Euclidienne dans l'espace des variables standardisées.
 
-Contrairement aux modèles LDA et QDA, le k-NN ne repose pas sur des hypothèses statistiques (normalité) mais sur un hyperparamètre essentiel, $k$. 
-Le choix de ce paramètre étant déterminant pour le compromis biais-variance, une recherche itérative a été effectuée. La valeur optimale a été sélectionnée en maximisant la métrique du rappel (\textit{recall}), choix motivé par la nécessité de limiter les faux négatifs dans nos contextes applicatifs (médical et physique).
+Contrairement aux modèles LDA et QDA, le k-NN ne repose pas sur des hypothèses statistiques mais sur un hyperparamètre essentiel, $k$. 
+Le choix de ce paramètre étant déterminant pour le compromis biais-variance, une recherche itérative a été effectuée. La valeur optimale a été sélectionnée en maximisant la métrique du rappel (\textit{recall}), choix motivé par la nécessité de limiter les faux négatifs dans nos contextes applicatifs.
 
 % --- 2.5 ---
 \newpage
@@ -685,17 +685,17 @@ k-NN ($k=65$) & 81.58 & 79.39 & 96.69 & 87.19 \\
 \label{tab:results_cv_telescope}
 \end{table}
 
-En considérant les performances moyennes issues de la \textbf{validation croisée}, nous obtenons une estimation plus fiable des capacités de généralisation ainsi que de la \textbf{stabilité} des différents modèles, en comparaison avec le classifieur de référence \textbf{k-NN}. Ces résultats confirment les observations réalisées sur l'ensemble de test.
+En considérant les performances moyennes issues de la validation croisée, nous obtenons une estimation plus fiable des capacités de généralisation ainsi que de la stabilité des différents modèles, en comparaison avec le classifieur de référence k-NN. Ces résultats confirment les observations réalisées sur l'ensemble de test.
 
 Pour le jeu de données \textbf{Breast Cancer Wisconsin}, les trois modèles présentent des performances globalement similaires :
-le classifieur \textbf{k-NN} est légèrement supérieur en termes d'accuracy et de F1-score (Accuracy de 95.38\% et F1-score de 93.56\%), tandis que la \textbf{LDA} conserve la meilleure précision (98.67\%).
-En revanche, le \textbf{rappel} est maximisé par le modèle \textbf{QDA} (92.49\%), indiquant une meilleure capacité à détecter les cas positifs.
-Ce jeu de données étant caractérisé par une structure bien définie (distributions proches de la normalité, bruit limité), les hypothèses de la \textbf{modélisation gaussienne} sont globalement satisfaites. Ceci explique la robustesse observée des modèles LDA et QDA.
+le classifieur k-NN est légèrement supérieur en termes d'accuracy et de F1-score (Accuracy de 95.38\% et F1-score de 93.56\%), tandis que la LDA conserve la meilleure précision (98.67\%).
+En revanche, le rappel est maximisé par le modèle QDA (92.49\%), indiquant une meilleure capacité à détecter les cas positifs.
+Ce jeu de données étant caractérisé par une structure bien définie (distributions proches de la normalité, bruit limité), les hypothèses de la modélisation gaussienne sont globalement satisfaites. Ceci explique la robustesse observée des modèles LDA et QDA.
 \vspace{0.2cm}
 
 À l'inverse, le jeu de données \textbf{MAGIC Gamma Telescope} présente une structure complexe et bruitée, avec des distributions s'écartant significativement de la normalité et des frontières de décision non linéaires.
 Dans ce contexte, les modèles LDA et QDA montrent leurs limites face à des hypothèses statistiques trop restrictives, avec des performances en validation croisée inférieures à celles de k-NN.
-La méthode k-NN, de nature \textbf{non paramétrique}, s'adapte ici plus efficacement à la complexité intrinsèque des données, ce qui se traduit par des performances supérieures, notamment en termes de rappel (96.69\%) et de F1-score (87.19\%).
+La méthode k-NN, de nature non paramétrique, s'adapte ici plus efficacement à la complexité intrinsèque des données, ce qui se traduit par des performances supérieures, notamment en termes de rappel (96.69\%) et de F1-score (87.19\%).
 
 % 3.3.3
 \subsubsection{Comparaison entre l'implémentation SciKit et notre implémentation}
