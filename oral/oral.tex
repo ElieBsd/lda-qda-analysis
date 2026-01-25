@@ -194,6 +194,47 @@
 après
 \end{frame}
 
+\begin{frame}{Stratégie de validation}
+    \begin{block}{Protocole expérimental}
+    \begin{itemize}
+        \item Découpage initial \textbf{stratifié} : 
+        \textbf{80\% entraînement} / \textbf{20\% test}
+        \item Le jeu de test est \textbf{mis de côté} et utilisé une seule fois pour l’évaluation finale
+        \item Validation croisée \textbf{Stratified 5-Fold} appliquée uniquement sur l’ensemble d’entraînement
+    \end{itemize}
+    \end{block}
+
+    \begin{block}{Validation croisée stratifiée}
+    \begin{itemize}
+        \item L’ensemble d’entraînement est partitionné en 5 plis équilibrés (65\% / 35\%)
+        \item À chaque itération :
+        \begin{itemize}
+            \item 4 plis $\rightarrow$ entraînement
+            \item 1 pli $\rightarrow$ validation
+        \end{itemize}
+        \item Les métriques sont moyennées sur les 5 plis
+        \item L’écart-type mesure la \textbf{stabilité du modèle}
+    \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Log-Vraisemblance}
+    \begin{alertblock}{Log-vraisemblance (modèles probabilistes)}
+    \begin{itemize}
+        \item La log-vraisemblance mesure la qualité des \textbf{probabilités estimées}
+        \[
+            \log L = \frac{1}{N} \sum_{i=1}^{N} \log P(y_i \mid x_i)
+        \]
+        \item Elle évalue à la fois :
+        \begin{itemize}
+            \item la justesse des prédictions
+            \item le niveau de \textbf{confiance} du modèle
+        \end{itemize}
+        \item Métrique cohérente avec l’estimation par \textbf{maximum de vraisemblance}
+    \end{itemize}
+    \end{alertblock}
+\end{frame}
+
 
 % DERNIERE SLIDE 
 \begin{frame}{Analyse géométrique de la LDA}
