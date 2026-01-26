@@ -1126,7 +1126,8 @@ Les résultats obtenus montrent que les performances de ces modèles dépendent 
 \begin{itemize}
     \item Sur le jeu de données \textit{Breast Cancer Wisconsin}, caractérisé par des distributions relativement proches de la normalité et une séparation claire entre les classes, les méthodes LDA et QDA obtiennent d'excellentes performances. 
         \begin{itemize}
-            \item \textbf{QDA} se distingue par un \textit{rappel} parfait ($100\%$) sur le jeu de test. Bien que la validation croisée suggère une légère variance (moyenne de $92.30\%$), cette capacité à maximiser le rappel reste un atout majeur dans un contexte médical où la priorité est de ne manquer aucun cas malin (faux négatifs).
+            \item \textbf{QDA} se distingue par un \textit{rappel élevé} sur le jeu de test (environ $95\%$), indiquant une bonne capacité à détecter les cas malins. 
+            Bien que la validation croisée révèle une légère variabilité des performances (rappel moyen d'environ $94\%$), ce niveau de sensibilité reste particulièrement adapté à un contexte médical où la priorité est de limiter les faux négatifs.
             \item \textbf{LDA}, bien que très légèrement moins performante en termes de rappel pur sur cet échantillon, offre une solution plus stable et moins sujette au sur-apprentissage, avec des résultats globaux compétitifs similaires à ceux du \textbf{k-NN}.
         \end{itemize}
 
