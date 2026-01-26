@@ -41,17 +41,18 @@
     \item \textbf{Valeurs manquantes :} 
     aucune valeur manquante détectée dans les ensembles de données
 
-    \vspace{0.15cm}
-    \item \textbf{Distribution des variables :} 
-    distributions hétérogènes, parfois asymétriques (skewness), avec présence de valeurs négatives pour certaines variables
-
-    \vspace{0.15cm}
+        \vspace{0.15cm}
     \item \textbf{Équilibre des classes :} 
     labels légèrement déséquilibrés (environ 65\% / 35\%)
 
     \vspace{0.15cm}
     \item \textbf{Outliers :} 
     valeurs extrêmes observées pour certaines variables, conservées car plausibles biologiquement ou astronomiquement
+
+\vspace{0.15cm}
+    \item \textbf{Distribution des variables :} 
+    distributions hétérogènes, parfois asymétriques (skewness), avec présence de valeurs négatives pour certaines variables
+
 
     \vspace{0.15cm}
     \item \textbf{Prétraitement :} 
@@ -77,9 +78,9 @@
 \vspace{0.3cm}
 \footnotesize
 \begin{itemize}
-    \item Forte colinéarité observée entre plusieurs variables descriptives (corrélations positives élevées)
-    \item Cette redondance d’information peut conduire à des matrices de covariance mal conditionnées
-    \item L’analyse discriminante reste applicable, mais ces dépendances doivent être prises en compte lors de l’interprétation des résultats
+    \item Forte multicolinéarité observée entre plusieurs variables descriptives
+    \item Cette forte correlation entraine un mauvais conditionnement de la matrice
+    \item Régularisation de Tikhonov pour résoudre ce problème
 \end{itemize}
 
 \end{frame}
@@ -241,14 +242,25 @@ après
 
 \begin{figure}[!htpb]
     \centering
-    \includegraphics[width=0.45\textwidth]{images/lda_geometrical_analysis.png}
-    \caption{Représentation géométrique de la LDA : la droite de Fisher maximise la séparation entre les classes tout en minimisant la dispersion intra-classe.}
+    \includegraphics[width=0.4\textwidth]{images/lda_geometrical_analysis.png}
+    \caption{Représentation géométrique de la LDA}
     \label{fig:lda_geometrical_analysis}
 \end{figure}
-
+    \vspace{-0.5cm}
 \begin{itemize}
-    \item LDA cherche une direction qui maximise l’écart entre les centres des classes (between-class variance) et minimise la dispersion interne de chaque classe (within-class variance)
-    \item La droite de Fisher est orthogonale à la ligne reliant les centres des classes ; compromis optimal entre séparation et concentration
+    \item LDA cherche une direction qui maximise l’écart entre les centres des classes et minimise la dispersion interne de chaque classe. On cherche donc la matrice de projection
+\[
+W^{*}
+=
+\arg\max_{W}
+\frac{
+\det\!\left(W^{\top} S_{B} W\right)
+}{
+\det\!\left(W^{\top} S_{W} W\right)
+}
+\]
+
+
    
 \end{itemize}
 
