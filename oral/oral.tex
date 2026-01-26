@@ -56,7 +56,7 @@
 
     \vspace{0.15cm}
     \item \textbf{Prétraitement :} 
-    standardisation des variables quantitatives, non strictement nécessaire pour l’analyse discriminante, mais assurant la stabilité numérique des calculs matriciels et une comparaison équitable avec le classifieur k-NN
+    standardisation des variables quantitatives, non strictement nécessaire pour l'analyse discriminante, mais assurant la stabilité numérique des calculs matriciels et une comparaison équitable avec le classifieur k-NN
 \end{itemize}
 \end{frame}
 
@@ -200,21 +200,21 @@ après
     \begin{itemize}
         \item Découpage initial \textbf{stratifié} : 
         \textbf{80\% entraînement} / \textbf{20\% test}
-        \item Le jeu de test est \textbf{mis de côté} et utilisé une seule fois pour l’évaluation finale
-        \item Validation croisée \textbf{Stratified 5-Fold} appliquée uniquement sur l’ensemble d’entraînement
+        \item Le jeu de test est \textbf{mis de côté} et utilisé une seule fois pour l'évaluation finale
+        \item Validation croisée \textbf{Stratified 5-Fold} appliquée uniquement sur l'ensemble d'entraînement
     \end{itemize}
     \end{block}
 
     \begin{block}{Validation croisée stratifiée}
     \begin{itemize}
-        \item L’ensemble d’entraînement est partitionné en 5 plis équilibrés (65\% / 35\%)
+        \item L'ensemble d'entraînement est partitionné en 5 plis équilibrés (65\% / 35\%)
         \item À chaque itération :
         \begin{itemize}
             \item 4 plis $\rightarrow$ entraînement
             \item 1 pli $\rightarrow$ validation
         \end{itemize}
         \item Les métriques sont moyennées sur les 5 plis
-        \item L’écart-type mesure la \textbf{stabilité du modèle}
+        \item L'écart-type mesure la \textbf{stabilité du modèle}
     \end{itemize}
     \end{block}
 \end{frame}
@@ -226,14 +226,18 @@ après
         \[
             \log L = \frac{1}{N} \sum_{i=1}^{N} \log P(y_i \mid x_i)
         \]
-        \item Elle évalue à la fois :
-        \begin{itemize}
-            \item la justesse des prédictions
-            \item le niveau de \textbf{confiance} du modèle
-        \end{itemize}
-        \item Métrique cohérente avec l’estimation par \textbf{maximum de vraisemblance}
+        \item Elle évalue principalement le niveau de \textbf{confiance} du modèle.
+        \item Métrique cohérente avec l'estimation par \textbf{maximum de vraisemblance}.
     \end{itemize}
     \end{alertblock}
+
+    \begin{exampleblock}{Exemple concret : Diagnostic d'une tumeur réellement maligne}
+        Soient deux modèles prédisant la probabilité que la tumeur soit maligne :
+        \begin{itemize}
+            \item \textbf{Modèle A :} Prédit "Maligne" avec une confiance de \textbf{99\%}
+            \item \textbf{Modèle B :} Prédit "Maligne" avec une confiance de \textbf{51\%}
+        \end{itemize}
+    \end{exampleblock}
 \end{frame}
 
 
@@ -248,7 +252,7 @@ après
 \end{figure}
     \vspace{-0.5cm}
 \begin{itemize}
-    \item LDA cherche une direction qui maximise l’écart entre les centres des classes et minimise la dispersion interne de chaque classe. On cherche donc la matrice de projection
+    \item LDA cherche une direction qui maximise l'écart entre les centres des classes et minimise la dispersion interne de chaque classe. On cherche donc la matrice de projection
 \[
 W^{*}
 =
