@@ -345,7 +345,7 @@ def calculate_log_likelihood(model, X, y):
     
     for x, true_class in zip(X, y):
         # Calculer les scores discriminants pour toutes les classes
-        scores = np.array([model.calculate_score(x, c) for c in model.classes_])
+        scores = np.array([model.calculate_score(x, c) for c in model.classes_]) # 2 scores
         
         # Normaliser les scores pour obtenir des probabilités (softmax)
         # P(y = k | x) = exp(delta_k(x)) / sum_j exp(delta_j(x))
@@ -354,7 +354,7 @@ def calculate_log_likelihood(model, X, y):
         probas = exp_scores / np.sum(exp_scores)
         
         # Trouver l'index de la vraie classe
-        class_idx = np.where(model.classes_ == true_class)[0][0]
+        class_idx = np.where(model.classes_ == true_class)[0][0] # index de la vrai classe
         
         # Log-probabilité de la vraie classe
         log_prob = np.log(probas[class_idx] + 1e-10) # Pour éviter log(0)
@@ -468,6 +468,7 @@ def plot_loglikelihood(results, model_class, dataset_name):
     plt.title(f"Log-vraisemblance - {model_class.__name__} ({dataset_name})")
     plt.axhline(0, linewidth=1)
     plt.tight_layout()
+    plt.ylim([-1, 0])
 
     plt.savefig(get_graph_path("LogLikelihood", "CV", model_class.__name__, dataset_name))
 
