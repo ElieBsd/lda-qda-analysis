@@ -389,7 +389,6 @@ def run_cross_validation_log_likelihood(model_class, dataset_name, X, y, n_split
     
     log_likelihoods_train = []
     log_likelihoods_val = []
-    fold_number = 1
     
     for fold_idx, (train_idx, val_idx) in enumerate(cv.split(X, y)):
         # Création sous-ensembles
@@ -413,7 +412,6 @@ def run_cross_validation_log_likelihood(model_class, dataset_name, X, y, n_split
         log_likelihoods_val.append(ll_val)
         
         print(f"Fold {fold_idx + 1} : Log-Vraisemblance Train: {ll_train:.6f} | Log-Vraisemblance Validation: {ll_val:.6f}")
-        fold_number += 1
     
     # Calcul des statistiques
     mean_ll_train = np.mean(log_likelihoods_train)
