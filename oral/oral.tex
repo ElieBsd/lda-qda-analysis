@@ -239,7 +239,76 @@
 % SLIDE 8 (antoine ?)
 
 
+
+\begin{frame}{Résultats observés}
+
+\begin{block}{Breast Cancer Wisconsin}
+\begin{itemize}
+    \item LDA, QDA et k-NN présentent de bonnes performances
+    \item Ce jeu de données est caractérisé par des distributions proches de la normalité et une séparation claire entre les classes
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{block}{MAGIC Gamma Telescope}
+\begin{itemize}
+    \item À l’inverse, sur \textbf{MAGIC Gamma Telescope}, \textbf{k-NN} surpasse LDA et QDA
+    \item Les données sont plus complexes et bruitées, et ne respectent pas les hypothèses de normalité de LDA/QDA
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+
 % SLIDE 9 (antoine ?)
+
+\begin{frame}{Frontières de Décision}
+
+
+text
+
+\vspace{0.3cm}
+
+\begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Frontière_Cancer_perimeter_vs_smoothness.png}
+        \captionof{figure}{Breast Cancer Wisconsin}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Frontière_Telescope_fSize_vs_fConc1.png}
+        \captionof{figure}{Magic Gamma Telescope}
+    \end{column}
+\end{columns}
+
+\end{frame}
+
+
+
+
+\begin{frame}{Synthèse de l’analyse des résultats}
+
+\begin{block}{1. Comparaison avec un modèle de référence}
+\begin{itemize}
+    \item Notre implémentation de la \textbf{LDA} a été comparée à un modèle de référence (\textbf{SciKit-learn})
+    \item Les performances identiques obtenues permettent de \textbf{valider la cohérence} de notre implémentation
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+
+\begin{block}{2. Validation croisée}
+\begin{itemize}
+    \item Validation croisée \textbf{stratifiée 5-fold}
+    \item Permet d’évaluer la \textbf{stabilité} et la \textbf{capacité de généralisation}
+    \item Les résultats confirment les \textbf{mêmes tendances} observées précédemment
+\end{itemize}
+\end{block}
+
+\end{frame}
 
 
 % SLIDE 10 (daniel ?)
