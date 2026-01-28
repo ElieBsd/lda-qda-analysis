@@ -339,7 +339,42 @@ W^{*}
 
 
 
-% Extra ? 
-% tableau
+
+% --- SECTION EXTRA ---
+\begin{frame}
+    \vfill
+    \centering
+    \begin{beamercolorbox}[sep=12pt,center,shadow=true,rounded=true]{title}
+        \Huge \textbf{Extras}
+    \end{beamercolorbox}
+    \vfill
+\end{frame}
+
+
+% SLIDE ANALYSE GAUSSIENNE
+\begin{frame}{Analyse de l'Hypothèse de Normalité}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/gauss_fit_Breast Cancer_radius_mean.png}
+            \vspace{-0.2cm}
+            \begin{exampleblock}{Breast Cancer (Validation)}
+                \footnotesize Les variables biologiques suivent une distribution en cloche quasi-symétrique : l'hypothèse de la LDA est \textbf{respectée}, garantissant des scores élevés.
+            \end{exampleblock}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/gauss_fit_MAGIC Telescope_fAlpha.png}
+            \vspace{-0.2cm}
+            \begin{alertblock}{MAGIC Telescope (Violation)}
+                \footnotesize Présence d'une forte asymétrie (\textit{skewness}) et d'un pic massif : l'hypothèse Gaussienne est \textbf{violée}, ce qui justifie la supériorité du k-NN sur ce dataset.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    
+    \centering
+    \footnotesize \textit{Note : La courbe rouge représente la distribution théorique estimée par Maximum de Vraisemblance (MLE).}
+\end{frame}
 
 \end{document}
