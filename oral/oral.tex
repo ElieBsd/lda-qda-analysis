@@ -90,104 +90,127 @@
 
 \end{frame}
 
-% SLIDE 4
-\begin{frame}{Formalisation Mathématique : De Bayes à la LDA}
+% SLIDE 4 
+\begin{frame}{Formalisation : Cadre Probabiliste de Bayes}
 
-
-    {\color{beamer@blendedblue}\textbf{\large Hypothèses Fondamentales (Cadre Probabiliste)}}
-    \vspace{0.2cm} 
-    
-    On cherche à maximiser la probabilité a posteriori $P(G=k|X=x)$ via le théorème de Bayes, avec des densités $f_k(x)$ \textbf{Gaussiennes Multivariées} :
-    
-    \vspace{-0.2cm} 
-    \[
-        f_k(x) = \frac{1}{(2\pi)^{p/2}|\Sigma_k|^{1/2}} e^{-\frac{1}{2}(x-\mu_k)^T\Sigma_k^{-1}(x-\mu_k)}
-    \]
-    
-    \vspace{0.1cm} 
-
-    \begin{alertblock}{La LDA : Hypothèse d'Homoscédasticité ($\Sigma_k = \Sigma$)}
-        On suppose que toutes les classes partagent la \textbf{même matrice de covariance}.
-        La fonction discriminante devient \textbf{linéaire} en $x$ :
+    \begin{block}{1. Règle de Décision de Bayes (MAP)}
+        On cherche à attribuer la classe $k$ qui maximise la \textbf{probabilité a posteriori} :
         \[
-            \delta_k^{LDA}(x) = \underbrace{x^T \Sigma^{-1} \mu_k}_{\text{Terme linéaire}} - \underbrace{\frac{1}{2}\mu_k^T \Sigma^{-1} \mu_k + \log \pi_k}_{\text{Terme constant}}
+            \hat{G}(x) = \underset{k \in \{1,..,K\}}{\operatorname{argmax}} \ P(G=k|X=x) = \underset{k}{\operatorname{argmax}} \ \frac{f_k(x) \pi_k}{P(x)}
         \]
-        \textbf{Conséquence :} Les frontières de décision sont des hyperplans.
-    \end{alertblock}
+    \end{block}
+    
+    \vspace{0.4cm}
+
+    \textbf{2. Modélisation de la vraisemblance $f_k(x)$}
+    
+    On suppose que la densité conditionnelle de chaque classe suit une loi \textbf{Normale Multivariée} :
+    
+    \[
+        f_k(x) = \frac{1}{(2\pi)^{p/2}|\Sigma_k|^{1/2}} \exp\left( -\frac{1}{2}(x-\mu_k)^T\Sigma_k^{-1}(x-\mu_k) \right)
+    \]
+
+    \vspace{0.2cm}
+    \footnotesize \textit{$\rightarrow$ La maximisation de $P(G=k|X=x)$ est équivalente à la maximisation de la fonction discriminante (log-vraisemblance) $\delta_k(x)$.}
+
 \end{frame}
 
 
-% SLIDE 5
-\begin{frame}{Généralisation QDA et Estimation (MLE)}
-    \begin{block}{La QDA : Hypothèse d'Hétéroscédasticité ($\Sigma_k \neq \Sigma_l$)}
-        Chaque classe possède sa propre matrice de covariance $\Sigma_k$.
-        La fonction discriminante devient \textbf{quadratique} :
-        \[
-            \delta_k^{QDA}(x) = \underbrace{-\frac{1}{2}\log|\Sigma_k|}_{\text{Pénalité volume}} - \underbrace{\frac{1}{2}(x-\mu_k)^T \Sigma_k^{-1} (x-\mu_k)}_{\text{Distance de Mahalanobis}} + \log \pi_k
-        \]
-        \textbf{Conséquence :} Frontières courbes (ellipsoïdes, paraboles).
-    \end{block}
+% SLIDE 5 
+\begin{frame}{Fonctions Discriminantes et Estimation (MLE)}
+
+    \begin{columns}[T]
+        % LDA
+        \begin{column}{0.48\textwidth}
+            \textbf{\color{beamer@blendedblue} LDA (Homoscédasticité)}
+            \begin{itemize}
+                \item Hypothèse : $\Sigma_k = \Sigma \ (\forall k)$
+                \item Frontière : \textbf{Linéaire} (Hyperplan)
+            \end{itemize}
+            \vspace{-0.1cm}
+            \begin{alertblock}{$\delta_k^{LDA}(x)$ (Linéaire)}
+                \scriptsize
+                \[ \delta_k^{LDA}(x) = x^T \Sigma^{-1} \mu_k - \frac{1}{2}\mu_k^T \Sigma^{-1} \mu_k + \ln(\pi_k) \]
+            \end{alertblock}
+        \end{column}
+
+        % QDA
+        \begin{column}{0.48\textwidth}
+            \textbf{\color{beamer@blendedblue} QDA (Hétéroscédasticité)}
+            \begin{itemize}
+                \item Hypothèse : $\Sigma_k \neq \Sigma_l$
+                \item Frontière : \textbf{Quadratique}
+            \end{itemize}
+            \vspace{-0.1cm}
+            \begin{exampleblock}{$\delta_k^{QDA}(x)$ (Quadratique)}
+                \scriptsize
+                \[ \delta_k^{QDA}(x) = -\frac{1}{2}\ln(|\Sigma_k|) - \frac{1}{2}(x-\mu_k)^T \Sigma_k^{-1} (x-\mu_k) + \ln(\pi_k) \]
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
 
     \vspace{0.3cm}
     
-    \textbf{Estimation des Paramètres :}
+    \textbf{Estimation des Paramètres (Maximum de Vraisemblance) :}
+    \small
     \begin{itemize}
-        \item \textbf{Priors et Moyennes :} $\hat{\pi}_k = N_k/N$ \quad et \quad $\hat{\mu}_k = \frac{1}{N_k} \sum_{x_i \in G_k} x_i$
-        \item \textbf{Covariances (Différence clé) :}
+        \item \textbf{Moyennes et Priors :} $\hat{\mu}_k$ (moyenne empirique) et $\hat{\pi}_k = N_k/N$
+        \item \textbf{Covariances (La différence majeure) :}
+        \scriptsize
         \begin{itemize}
-            \item \textbf{QDA :} $\hat{\Sigma}_k = \frac{1}{N_k - 1} \sum_{x_i \in G_k} (x_i - \hat{\mu}_k)(x_i - \hat{\mu}_k)^T$
-            \item \textbf{LDA :} $\hat{\Sigma} = \sum_{k=1}^K \frac{N_k - 1}{N - K} \hat{\Sigma}_k$ \quad (Moyenne pondérée des covariances)
+            \item \textbf{QDA :} $\hat{\Sigma}_k = \frac{1}{N_k - 1} \sum_{x \in G_k} (x - \hat{\mu}_k)(x - \hat{\mu}_k)^T$ (Individuelle)
+            \item \textbf{LDA :} $\hat{\Sigma}_{pooled} = \sum_{k=1}^K \frac{N_k - 1}{N - K} \hat{\Sigma}_k$ (Moyenne pondérée \textit{Pooled})
         \end{itemize}
     \end{itemize}
 \end{frame}
 
 
-% SLIDE extra ? en parler à l'oral uniquement ? je verrais quand je peaufinerais ça mercredi
-%\begin{frame}{Implémentation (Structure Commune)}
-%    \footnotesize 
-%    \begin{columns}[T]
-%        \begin{column}{0.49\textwidth}
-%            \begin{block}{\textbf{1. Phase d'Entraînement (\texttt{fit})}}
-%                Pour chaque classe $k$ :
-%                \begin{itemize} 
-%                    \setlength\itemsep{0pt} \setlength\parskip{0pt} % Compression verticale
-%                    \item Calcul des Priors $\hat{\pi}_k = N_k/N$
-%                    \item Calcul des Moyennes $\hat{\mu}_k$
-%                    \item Calcul des Covariances $\hat{\Sigma}_k$
-%                \end{itemize}
-%                
-%                \vspace{0.1cm}
-%                \textbf{Distinction majeure :}
-%                \begin{itemize} 
-%                    \setlength\itemsep{0pt} \setlength\parskip{0pt}
-%                    \item \textbf{QDA :} On stocke les $K$ matrices $\hat{\Sigma}_k$.
-%                    \item \textbf{LDA :} Une matrice unique "pooled" $\hat{\Sigma}_{p}$.
-%                \end{itemize}
-%            \end{block}
-%        \end{column}
-%
-%        \begin{column}{0.49\textwidth}
-%            \begin{block}{\textbf{2. Phase de Prédiction (\texttt{predict})}}
-%                Pour une nouvelle observation $x$ :
-%                \begin{enumerate} 
-%                    \setlength\itemsep{2pt} \setlength\parskip{0pt}
-%                    \item Inversion matrice covariance ($\Sigma^{-1}$).
-%                    \item Calcul \textbf{score discriminant} $\delta_k(x)$.
-%                    \item \textbf{Décision :} $\hat{y} = \operatorname{argmax}_k (\delta_k(x))$
-%                \end{enumerate}
-%            \end{block}
-%        \end{column}
-%    \end{columns}
-%
-%    \vspace{0.2cm}
-%
-%    \begin{alertblock}{Détail Technique (Stabilité Numérique)}
-%        Ajout d'une \textbf{régularisation} ($\Sigma + \epsilon I$) sur la diagonale de la covariance avant inversion pour garantir l'inversibilité (matrices mal conditionnées).
-%    \end{alertblock}
-%\end{frame}
-
-
 % SLIDE 6
+\begin{frame}{Implémentation (Structure Commune)}
+    \footnotesize 
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\textbf{1. Phase d'Entraînement (\texttt{fit})}}
+                Pour chaque classe $k$ :
+                \begin{itemize} 
+                    \setlength\itemsep{0pt} \setlength\parskip{0pt} % Compression verticale
+                    \item Calcul des Priors $\hat{\pi}_k = N_k/N$
+                    \item Calcul des Moyennes $\hat{\mu}_k$
+                    \item Calcul des Covariances $\hat{\Sigma}_k$
+                \end{itemize}
+                
+                \vspace{0.1cm}
+                \textbf{Distinction majeure :}
+                \begin{itemize} 
+                    \setlength\itemsep{0pt} \setlength\parskip{0pt}
+                    \item \textbf{QDA :} On stocke les $K$ matrices $\hat{\Sigma}_k$.
+                    \item \textbf{LDA :} Une matrice unique "pooled" $\hat{\Sigma}_{p}$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{block}{\textbf{2. Phase de Prédiction (\texttt{predict})}}
+                Pour une nouvelle observation $x$ :
+                \begin{enumerate} 
+                    \setlength\itemsep{2pt} \setlength\parskip{0pt}
+                    \item Inversion matrice covariance ($\Sigma^{-1}$).
+                    \item Calcul \textbf{score discriminant} $\delta_k(x)$.
+                    \item \textbf{Décision :} $\hat{y} = \operatorname{argmax}_k (\delta_k(x))$
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+
+    \begin{alertblock}{Détail Technique (Stabilité Numérique)}
+        Ajout d'une \textbf{régularisation} ($\Sigma + \epsilon I$) sur la diagonale de la covariance avant inversion pour garantir l'inversibilité (matrices mal conditionnées).
+    \end{alertblock}
+\end{frame}
+
+
+% SLIDE 7
 \begin{frame}{Stratégie de validation}
     \begin{block}{Protocole expérimental}
     \begin{itemize}
@@ -213,7 +236,7 @@
 \end{frame}
 
 
-% SLIDE 7
+% SLIDE 8
 \begin{frame}{Log-Vraisemblance}
     \begin{alertblock}{Log-vraisemblance (modèles probabilistes)}
     \begin{itemize}
@@ -236,7 +259,7 @@
 \end{frame}
 
 
-% SLIDE 8 
+% SLIDE 9
 \begin{frame}{Résultats observés}
 
 \begin{block}{Breast Cancer Wisconsin}
@@ -258,7 +281,7 @@
 \end{frame}
 
 
-% SLIDE 9
+% SLIDE 10
 \begin{frame}{Frontières de Décision}
 
 
@@ -284,7 +307,7 @@ LDA vs QDA sur les deux jeux de données
 
 
 
-% SLIDE 10
+% SLIDE 11
 \begin{frame}{Vérification des résultats}
 
 \begin{block}{1. Comparaison avec un modèle de référence}
@@ -305,10 +328,10 @@ LDA vs QDA sur les deux jeux de données
 \end{frame}
 
 
-% SLIDE 11 (daniel)
-
-
 % SLIDE 12 (daniel)
+
+
+% SLIDE 13 (daniel)
 
 % QUESTION 11, (DERNIER SLIDE ?)
 \begin{frame}{Analyse géométrique de la LDA}
@@ -337,10 +360,7 @@ W^{*}
 \end{frame}
 
 
-
-
-
-% --- SECTION EXTRA ---
+% SECTION EXTRA
 \begin{frame}
     \vfill
     \centering
@@ -351,7 +371,7 @@ W^{*}
 \end{frame}
 
 
-% SLIDE ANALYSE GAUSSIENNE
+% SLIDE EXTRA : ANALYSE GAUSSIENNE
 \begin{frame}{Analyse de l'Hypothèse de Normalité}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
@@ -375,6 +395,140 @@ W^{*}
     
     \centering
     \footnotesize \textit{Note : La courbe rouge représente la distribution théorique estimée par Maximum de Vraisemblance (MLE).}
+\end{frame}
+
+% SLIDE EXTRA : RESULTATS TEST (TABLEAUX)
+\begin{frame}{Détail des Résultats : Ensemble de Test (20\%)}
+    \begin{columns}[T]
+        % CANCER
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{\small Breast Cancer}
+            \vspace{0.1cm}
+            \resizebox{\textwidth}{!}{
+                \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Modèle} & \textbf{Acc} & \textbf{Préc} & \textbf{Rap} & \textbf{F1} (\%) \\
+                \midrule
+                LDA & 95.61 & 97.44 & 90.48 & 93.83 \\
+                QDA & 96.49 & 95.24 & \textbf{95.24} & 95.24 \\
+                k-NN ($k=1$) & 96.49 & 95.24 & \textbf{95.24} & 95.24 \\
+                k-NN ($k=5$) & \textbf{97.37} & \textbf{100.0} & 92.86 & \textbf{96.30} \\
+                \bottomrule
+                \end{tabular}
+            }
+        \end{column}
+
+        % MAGIC
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{\small MAGIC Telescope}
+            \vspace{0.1cm}
+            \resizebox{\textwidth}{!}{
+                \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Modèle} & \textbf{Acc} & \textbf{Préc} & \textbf{Rap} & \textbf{F1} (\%) \\
+                \midrule
+                LDA & 79.34 & 79.47 & 91.85 & 85.21 \\
+                QDA & 78.15 & 77.04 & 94.44 & 84.86 \\
+                k-NN ($k=1$) & 81.76 & \textbf{83.69} & 89.25 & 86.38 \\
+                k-NN ($k=65$) & \textbf{82.89} & 80.48 & \textbf{97.16} & \textbf{88.04} \\
+                \bottomrule
+                \end{tabular}
+            }
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \centering
+    \footnotesize \textit{Accuracy, Précision, Rappel et F1-Score sur les données jamais vues.}
+\end{frame}
+
+
+% SLIDE EXTRA : RESULTATS VALIDATION CROISEE
+\begin{frame}{Détail des Résultats : Validation Croisée (5-Fold)}
+    \begin{columns}[T]
+        % CANCER
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{\small Breast Cancer (Moyennes)}
+            \vspace{0.1cm}
+            \resizebox{\textwidth}{!}{
+                \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Modèle} & \textbf{Acc} & \textbf{Préc} & \textbf{Rap} & \textbf{F1} (\%) \\
+                \midrule
+                LDA & 95.16 & \textbf{98.67} & 88.24 & 93.14 \\
+                QDA & \textbf{95.60} & 95.98 & \textbf{92.49} & \textbf{94.13} \\
+                k-NN ($k=5$) & 95.38 & 96.88 & 90.59 & 93.56 \\
+                \bottomrule
+                \end{tabular}
+            }
+        \end{column}
+
+        % MAGIC
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{\small MAGIC Telescope (Moyennes)}
+            \vspace{0.1cm}
+            \resizebox{\textwidth}{!}{
+                \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Modèle} & \textbf{Acc} & \textbf{Préc} & \textbf{Rap} & \textbf{F1} (\%) \\
+                \midrule
+                LDA & 78.14 & 78.90 & 90.49 & 84.30 \\
+                QDA & 78.51 & 77.52 & 94.36 & 85.11 \\
+                k-NN ($k=65$) & \textbf{81.58} & \textbf{79.39} & \textbf{96.69} & \textbf{87.19} \\
+                \bottomrule
+                \end{tabular}
+            }
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \centering
+    \footnotesize \textit{Moyennes obtenues sur 5 plis stratifiés (Stratified K-Fold).}
+\end{frame}
+
+
+% SLIDE EXTRA : VERIFICATION SCIKIT-LEARN
+\begin{frame}{Validation de l'implémentation vs Scikit-Learn}
+    \begin{columns}[T]
+        % CANCER
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{\small Breast Cancer (LDA)}
+            \vspace{0.1cm}
+            \resizebox{\textwidth}{!}{
+                \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Implémentation} & \textbf{Acc} & \textbf{Préc} & \textbf{Rap} & \textbf{F1} (\%) \\
+                \midrule
+                Scratch (Notre) & 95.16 & 98.67 & 88.24 & \textbf{93.14} \\
+                SciKit-Learn & 95.16 & 98.67 & 88.24 & 93.11 \\
+                \bottomrule
+                \end{tabular}
+            }
+        \end{column}
+
+        % MAGIC
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{\small MAGIC Telescope (LDA)}
+            \vspace{0.1cm}
+            \resizebox{\textwidth}{!}{
+                \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Implémentation} & \textbf{Acc} & \textbf{Préc} & \textbf{Rap} & \textbf{F1} (\%) \\
+                \midrule
+                Scratch (Notre) & 78.14 & 78.90 & 90.49 & 84.30 \\
+                SciKit-Learn & 78.14 & 78.90 & 90.49 & 84.30 \\
+                \bottomrule
+                \end{tabular}
+            }
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \centering
+    \footnotesize \textit{Comparaison des métriques moyennes en validation croisée.\\ Les résultats quasi-identiques valident notre implémentation.}
 \end{frame}
 
 \end{document}
