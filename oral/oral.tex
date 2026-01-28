@@ -214,22 +214,21 @@
 \begin{frame}{Stratégie de validation}
     \begin{block}{Protocole expérimental}
     \begin{itemize}
-        \item Découpage initial \textbf{stratifié} : 
-        \textbf{80\% entraînement} / \textbf{20\% test}
-        \item Le jeu de test est \textbf{mis de côté} et utilisé une seule fois pour l'évaluation finale
+        \item Découpage initial \textbf{stratifié} : \textbf{80\% entraînement} / \textbf{20\% test}
+            Le jeu de test est \textbf{mis de côté} et utilisé une seule fois pour l'évaluation finale
         \item Validation croisée \textbf{Stratified 5-Fold} appliquée uniquement sur l'ensemble d'entraînement
     \end{itemize}
     \end{block}
 
     \begin{block}{Validation croisée stratifiée}
     \begin{itemize}
-        \item L'ensemble d'entraînement est partitionné en 5 plis équilibrés (65\% / 35\%)
+        \item Stratification importante pour respecter l'équilibre (65\% / 35\%)
         \item À chaque itération :
         \begin{itemize}
             \item 4 plis $\rightarrow$ entraînement
             \item 1 pli $\rightarrow$ validation
         \end{itemize}
-        \item Les métriques sont moyennées sur les 5 plis
+        \item Les métriques sont calculés sur les 5 plis puis moyennées
         \item L'écart-type mesure la \textbf{stabilité du modèle}
     \end{itemize}
     \end{block}
@@ -245,7 +244,7 @@
             \log L = \frac{1}{N} \sum_{i=1}^{N} \log P(y_i \mid x_i)
         \]
         \item Elle évalue principalement le niveau de \textbf{confiance} du modèle.
-        \item Métrique cohérente avec l'estimation par \textbf{maximum de vraisemblance}.
+        \item Métrique cohérente avec nos modèles LDA / QDA (\textbf{maximum de vraisemblance}).
     \end{itemize}
     \end{alertblock}
 
