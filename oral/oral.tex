@@ -71,12 +71,12 @@
 \begin{columns}[c]
     \column{0.28\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{images/CM_Breast_Cancer.png}
+    \includegraphics[width=\textwidth]{images/Correlation_Matrix/CM_Breast_Cancer.png}
     {\scriptsize Matrice de corrélation du jeu de données \textit{Breast Cancer Wisconsin}}
 
     \column{0.28\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{images/CM_MAGIC_Telescope.png}
+    \includegraphics[width=\textwidth]{images/Correlation_Matrix/CM_MAGIC_Telescope.png}
     {\scriptsize Matrice de corrélation du jeu de données \textit{CM MAGIC Telescope}}
 \end{columns}
 
@@ -292,13 +292,13 @@ LDA vs QDA sur les deux jeux de données
 \begin{columns}[c]
     \begin{column}{0.48\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{images/Frontière_Cancer_perimeter_vs_smoothness.png}
+        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Cancer_perimeter_vs_smoothness.png}
         \captionof{figure}{Breast Cancer Wisconsin}
     \end{column}
 
     \begin{column}{0.48\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{images/Frontière_Telescope_fSize_vs_fConc1.png}
+        \includegraphics[width=\textwidth]{images/Decision_Boundary/Frontière_Telescope_fSize_vs_fConc1.png}
         \captionof{figure}{Magic Gamma Telescope}
     \end{column}
 \end{columns}
@@ -338,7 +338,7 @@ LDA vs QDA sur les deux jeux de données
 
 \begin{figure}[!htpb]
     \centering
-    \includegraphics[width=0.4\textwidth]{images/lda_geometrical_analysis.png}
+    \includegraphics[width=0.4\textwidth]{images/Geometric_Analysis_LDA/lda_geometrical_analysis.png}
     \caption{Représentation géométrique de la LDA}
     \label{fig:lda_geometrical_analysis}
 \end{figure}
@@ -376,7 +376,7 @@ W^{*}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \centering
-            \includegraphics[width=\textwidth]{images/gauss_fit_Breast Cancer_radius_mean.png}
+            \includegraphics[width=\textwidth]{images/Hypothese_Normalite/gauss_fit_Breast Cancer_radius_mean.png}
             \vspace{-0.2cm}
             \begin{exampleblock}{Breast Cancer (Validation)}
                 \footnotesize Les variables biologiques suivent une distribution en cloche quasi-symétrique : l'hypothèse de la LDA est \textbf{respectée}, garantissant des scores élevés.
@@ -385,7 +385,7 @@ W^{*}
 
         \begin{column}{0.48\textwidth}
             \centering
-            \includegraphics[width=\textwidth]{images/gauss_fit_MAGIC Telescope_fAlpha.png}
+            \includegraphics[width=\textwidth]{images/Hypothese_Normalite/gauss_fit_MAGIC Telescope_fAlpha.png}
             \vspace{-0.2cm}
             \begin{alertblock}{MAGIC Telescope (Violation)}
                 \footnotesize Présence d'une forte asymétrie (\textit{skewness}) et d'un pic massif : l'hypothèse Gaussienne est \textbf{violée}, ce qui justifie la supériorité du k-NN sur ce dataset.
@@ -395,6 +395,48 @@ W^{*}
     
     \centering
     \footnotesize \textit{Note : La courbe rouge représente la distribution théorique estimée par Maximum de Vraisemblance (MLE).}
+\end{frame}
+
+% SLIDE EXTRA : LOG-LIKELIHOOD CANCER
+\begin{frame}{Log-Vraisemblance : Breast Cancer (Validation Croisée)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{LDA} \\
+            \includegraphics[width=\textwidth]{images/LogLikelihood/CV_LDA_Breast_Cancer.png}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{QDA} \\
+            \includegraphics[width=\textwidth]{images/LogLikelihood/CV_QDA_Breast_Cancer.png}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    \centering
+    \footnotesize \textit{Grande stabilité des valeurs sur les 5 plis. L'échelle de variation est très faible, ce qui confirme la robustesse du modèle sur ce dataset homogène.}
+\end{frame}
+
+% SLIDE EXTRA : LOG-LIKELIHOOD TELESCOPE
+\begin{frame}{Log-Vraisemblance : MAGIC Telescope (Validation Croisée)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{LDA} \\
+            \includegraphics[width=\textwidth]{images/LogLikelihood/CV_LDA_MAGIC_Telescope.png}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{QDA} \\
+            \includegraphics[width=\textwidth]{images/LogLikelihood/CV_QDA_MAGIC_Telescope.png}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    \centering
+    \footnotesize \textit{Malgré la complexité du dataset, la log-vraisemblance reste cohérente entre les plis, indiquant l'absence d'anomalies majeures dans l'apprentissage.}
 \end{frame}
 
 % SLIDE EXTRA : RESULTATS TEST (TABLEAUX)
