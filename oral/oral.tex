@@ -329,8 +329,79 @@ LDA vs QDA sur les deux jeux de données
 
 % SLIDE 12 (daniel)
 
+\begin{frame}{Analyse de Sensibilité : Influence du volume de données}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=0.9\textwidth]{images/Sensitivity_Robustness/Learning_Curve_LDA_Breast_Cancer.png} 
+            \captionof{figure}{\small Breast Cancer (LDA)}
+            \vspace{0.2cm}
+            \begin{itemize}
+                \item \textbf{Convergence rapide} 
+                \item \textbf{Faible Variance} 
+                \item \textbf{Faible risque de sur-apprentissage}
+            \end{itemize}
+        \end{column}
 
-% SLIDE 13 (daniel)
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[width=0.9\textwidth]{images/Sensitivity_Robustness/Learning_Curve_LDA_MAGIC_Telescope.png}
+            \captionof{figure}{\small MAGIC Telescope (LDA)}
+            \vspace{0.2cm}
+            \begin{itemize}
+                \item \textbf{Stagnation} 
+                \item \textbf{Biais élevé (Underfitting)}
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 13 (Daniel) 
+\begin{frame}{Comparaison Globale : Robustesse (Features) vs Sensibilité (Labels)}
+
+    \vspace{-0.2cm}
+    \begin{columns}[t]
+        \begin{column}{0.12\textwidth} \end{column} 
+        \begin{column}{0.43\textwidth} \centering \textbf{\small Breast Cancer} \end{column}
+        \begin{column}{0.43\textwidth} \centering \textbf{\small MAGIC Telescope} \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \begin{columns}[c] 
+        \begin{column}{0.12\textwidth}
+            \centering
+            \textbf{\small Bruit\\Features}
+        \end{column}
+
+        \begin{column}{0.43\textwidth}
+            \centering
+            \includegraphics[width=0.95\textwidth, height=0.35\textheight, keepaspectratio]{images/Sensitivity_Robustness/Noise_features_LDA_Breast_Cancer.png}
+        \end{column}
+
+        \begin{column}{0.43\textwidth}
+            \centering
+            \includegraphics[width=0.95\textwidth, height=0.35\textheight, keepaspectratio]{images/Sensitivity_Robustness/Noise_features_LDA_MAGIC_Telescope.png}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+
+    \begin{columns}[c]
+        \begin{column}{0.12\textwidth}
+            \centering
+            \textbf{\small Bruit\\Labels}
+        \end{column}
+
+        \begin{column}{0.43\textwidth}
+            \centering
+            \includegraphics[width=0.95\textwidth, height=0.35\textheight, keepaspectratio]{images/Sensitivity_Robustness/Noise_labels_LDA_Breast_Cancer.png}
+        \end{column}
+
+        \begin{column}{0.43\textwidth}
+            \centering
+            \includegraphics[width=0.95\textwidth, height=0.35\textheight, keepaspectratio]{images/Sensitivity_Robustness/Noise_labels_LDA_MAGIC_Telescope.png}
+        \end{column}
+    \end{columns}
+\end{frame}
 
 % QUESTION 11, (DERNIER SLIDE ?)
 \begin{frame}{Analyse géométrique de la LDA}
