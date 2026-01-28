@@ -572,4 +572,32 @@ W^{*}
     \footnotesize \textit{Comparaison des métriques moyennes en validation croisée.\\ Les résultats quasi-identiques valident notre implémentation.}
 \end{frame}
 
+\begin{frame}{Analyse Statistique test t apparié : MAGIC Gamma Telescope}
+    \begin{table}[]
+        \centering
+        \small
+        \begin{tabular}{|c|c|c|c|}
+            \hline
+            \textbf{Seed} & \textbf{F1 LDA} & \textbf{F1 k-NN} & \textbf{Différence ($d_i$)} \\ \hline
+            0 & 0.842 & 0.878 & +0.036 \\ \hline
+            1 & 0.844 & 0.882 & +0.038 \\ \hline
+            2 & 0.846 & 0.883 & +0.037 \\ \hline
+            3 & 0.844 & 0.883 & +0.039 \\ \hline
+            4 & 0.846 & 0.884 & +0.038 \\ \hline
+        \end{tabular}
+    \end{table}
+
+    \begin{block}{Formule de la statistique de test ($t$)}
+        $$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
+    \end{block}
+
+    \begin{itemize}
+        \item $t \approx 73.75$
+        \item \textbf{$p < 0.0001$}
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \textbf{Conclusion :} La supériorité du k-NN est statistiquement significative pour ce jeu de données. Mais ce n'est pas ce qu'on a constaté pour Breast Cancer.
+\end{frame}
+
 \end{document}
